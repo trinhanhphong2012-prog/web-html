@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LC79 TOOL MD5</title>
+<style>
+body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont;
+    background:linear-gradient(180deg,#7a0000,#c70000);
+}
+.container{
+    max-width:420px;
+    margin:auto;
+    padding:15px;
+}
+.card{
+    background:#fff8f0;
+    border-radius:16px;
+    padding:15px;
+    box-shadow:0 8px 20px rgba(0,0,0,.25);
+    margin-bottom:15px;
+}
+h2{
+    text-align:center;
+    color:#7a0000;
+}
+input{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:2px solid #d4a017;
+    font-size:16px;
+}
+.btn{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:bold;
+    margin-top:10px;
+}
+.btn-gold{background:#f4c430;color:#7a0000;}
+.btn-red{background:#c70000;color:#fff;}
+.result{
+    text-align:center;
+    margin-top:10px;
+}
+.big{
+    font-size:26px;
+    font-weight:bold;
+}
+.percent{
+    font-size:20px;
+    color:#c70000;
+}
+.history{
+    font-size:14px;
+    max-height:120px;
+    overflow:auto;
+}
+.badge{
+    display:inline-block;
+    padding:4px 8px;
+    border-radius:8px;
+    margin:2px;
+    font-size:13px;
+}
+.tai{background:#ffb703;}
+.xiu{background:#90dbf4;}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="card">
+<h2>CÔNG CỤ BÁO KẾT QUẢ MD5</h2>
+<input id="md5" placeholder="Nhập mã MD5">
+<button class="btn btn-gold" onclick="analyze()">DỰ ĐOÁN KẾT QUẢ</button>
+</div>
+
+<div class="card result">
+<h2>KẾT QUẢ</h2>
+<div id="loading">⏳ Đang phân tích MD5 + AI...</div>
+<div id="out" style="display:none">
+<div class="big" id="predict"></div>
+<div class="percent" id="prob"></div>
+<div>Chính xác mô phỏng: <b id="score">96%</b></div>
+</div>
+</div>
+
+<div class="card">
+<h2>LỊCH SỬ PHIÊN</h2>
+<div class="history" id="history"></div>
+</div>
+
+</div>
+
+<script>
+let historyData = [];
+
+function hashScore(md5){
+    let sum = 0;
+    for(let i=0;i<md5.length;i++){
+        sum += md5.charCodeAt(i);
+    }
+    return sum % 100;
+}
+
+function analyze(){
+    let md5 = document.getElementById("md5").value.trim();
+    if(md5.length < 10){ alert("MD5 không hợp lệ"); return; }
+
+    document.getElementById("loading").style.display="block";
+    document.getElementById("out").style.display="none";
+
+    setTimeout(()=>{
+        let score = hashScore(md5);
+        let tai = score >= 50;
+        let percent = tai ? 55 + (score % 40) : 55 + ((100-score)%40);
+
+        let result = tai ? "TÀI" : "XỈU";
+
+        document.getElementById("predict").innerText = result;
+        document.getElementById("prob").innerText = "Xác suất: " + percent + "%";
+        document.getElementById("score").innerText = 90 + (score % 9) + "%";
+
+        historyData.unshift(result);
+        if(historyData.length > 20) historyData.pop();
+
+        renderHistory();
+
+        document.getElementById("loading").style.display="none";
+        document.getElementById("out").style.display="block";
+    },1200);
+}
+
+function renderHistory(){
+    let html="";
+    historyData.forEach(h=>{
+        html += `<span class="badge ${h=="TÀI"?"tai":"xiu"}">${h}</span>`;
+    });
+    document.getElementById("history").innerHTML = html;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "keys": {},
+  "users": {
+    "7813130064": {
+      "username": "trinhanhphong",
+      "first_name": "Trịnh Anh",
+      "last_name": "Phong",
+      "created_at": "2026-01-23 22:22:24",
+      "balance": 0,
+      "current_key": null,
+      "keys_history": [],
+      "last_deposit_time": null,
+      "last_feedback_time": null,
+      "mute_until": null
+    }
+  },
+  "settings": {}
+}

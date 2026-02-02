@@ -1,0 +1,1164 @@
+
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="author" content="HackSieuCap.Pro">
+    <meta name="description" content="Hệ thống Tools Casino đẳng cấp uy tín - Tài Xỉu, Sicbo, Baccarat, Volta, Xóc Đĩa với thuật toán phân tích chuyên sâu, tối ưu tỷ lệ thắng">
+    <meta name="keywords" content="Tools Casino, Tài Xỉu, Sicbo, Baccarat, Volta, Xóc Đĩa, Rồng Hổ, Phân tích casino, Dự đoán kết quả, Tools game bài, HackSieuCap">
+    <meta name="csrf-token" content="014bdf7e378d2ee61081da42b984c31eaac557fb0289cc74b6846c2f92f997ae">
+    
+    <meta property="og:title" content="HackSieuCap.Pro - Hệ Thống Tools Casino Đẳng Cấp Uy Tín Mọi Thời Đại">
+    <meta property="og:url" content="https://hacksieucap.pro">
+    <meta property="og:image" content="https://hacksieucap.pro/uploads/casino.jpg">
+    <meta property="og:type" content="website">
+    <meta property="og:description" content="Dẫn đầu công nghệ - Làm chủ mọi cuộc chơi casino online với Tools thông minh">
+    
+    <title>HackSieuCap.Pro - Hệ Thống Tools Casino Đẳng Cấp Uy Tín Mọi Thời Đại</title>
+    <link rel="icon" type="image/png" href="/logo/logo1.png">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    
+    <!-- Background Music Styles -->
+    <style>
+        .music-toggle {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            z-index: 9999;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border: 3px solid #ffd700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4), 0 0 15px rgba(220, 38, 38, 0.5);
+            transition: all 0.3s ease;
+            animation: musicBtnPulse 2s ease-in-out infinite;
+        }
+        
+        .music-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(255, 215, 0, 0.6), 0 0 25px rgba(220, 38, 38, 0.7);
+        }
+        
+        .music-toggle i {
+            font-size: 22px;
+            color: #ffd700;
+            transition: all 0.3s ease;
+        }
+        
+        .music-toggle.playing i {
+            animation: musicWave 0.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes musicBtnPulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4), 0 0 15px rgba(220, 38, 38, 0.5); }
+            50% { box-shadow: 0 4px 30px rgba(255, 215, 0, 0.6), 0 0 25px rgba(220, 38, 38, 0.7); }
+        }
+        
+        @keyframes musicWave {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+        
+        .music-tooltip {
+            position: absolute;
+            right: 65px;
+            background: rgba(0, 0, 0, 0.9);
+            color: #ffd700;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .music-toggle:hover .music-tooltip {
+            opacity: 1;
+        }
+    </style>
+    
+    <!-- Dark Mode Script - Load sớm để tránh flash -->
+    <script>
+        // Mặc định luôn là dark mode cho theme Tết
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+    </script>
+    
+    <!-- Tết 2026 Theme Styles -->
+    <style>
+        * { 
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a0a0a 0%, #2d0a0a 30%, #1a0505 70%, #0d0202 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background */
+        .bg-animated {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .bg-animated::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.06) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 20%, rgba(220, 38, 38, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 20% 80%, rgba(255, 182, 193, 0.06) 0%, transparent 40%);
+            animation: backgroundMove 30s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundMove {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-2%, 2%) rotate(1deg); }
+            50% { transform: translate(2%, -2%) rotate(-1deg); }
+            75% { transform: translate(-1%, -1%) rotate(0.5deg); }
+        }
+        
+        /* Hoa Đào rơi */
+        .petal {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, #ffb6c1 0%, #ff69b4 100%);
+            border-radius: 50% 0 50% 50%;
+            opacity: 0.7;
+            animation: fall linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-50px) rotate(0deg) translateX(0);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg) translateX(80px);
+                opacity: 0.2;
+            }
+        }
+        
+        /* Đèn lồng */
+        .lantern {
+            animation: swing 3s ease-in-out infinite;
+            transform-origin: top center;
+        }
+        
+        @keyframes swing {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        /* Pháo hoa */
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: explode 2.5s ease-out infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes explode {
+            0% { transform: scale(0); opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+            50% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 15px 8px currentColor; }
+            100% { transform: scale(1.5); opacity: 0; box-shadow: 0 0 30px 15px transparent; }
+        }
+        
+        /* Tết Banner */
+        .tet-banner {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.95) 0%, rgba(185, 28, 28, 0.95) 100%);
+            border: 2px solid #ffd700;
+            animation: bannerPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes bannerPulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.6); }
+        }
+        
+        .gold-text {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4a 50%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation Tết style */
+        .nav-tet {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.95) 0%, rgba(100, 0, 0, 0.95) 100%) !important;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.3) !important;
+            backdrop-filter: blur(20px);
+        }
+        
+        /* Glass Card Tết */
+        .glass-card-tet {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.2) 0%, rgba(255, 215, 0, 0.05) 100%);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Card hover effect */
+        .game-card-tet {
+            background: linear-gradient(135deg, rgba(30, 10, 10, 0.9) 0%, rgba(50, 15, 15, 0.9) 100%);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        
+        .game-card-tet:hover {
+            border-color: rgba(255, 215, 0, 0.4);
+            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.15);
+            transform: translateY(-5px);
+        }
+        
+        /* Button Tết */
+        .btn-tet {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-tet:hover {
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4), 0 0 15px rgba(255, 215, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .btn-tet-green {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 50%, #166534 100%);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .btn-tet-green:hover {
+            box-shadow: 0 8px 25px rgba(22, 163, 74, 0.4), 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+        
+        /* Hero Section Tết */
+        .hero-tet {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.3) 0%, rgba(255, 215, 0, 0.1) 100%);
+            border: 2px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        /* Footer Tết */
+        .footer-tet {
+            background: linear-gradient(135deg, #1a0505 0%, #2d0808 100%);
+            border-top: 2px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        /* Responsive */
+        @media (max-width: 640px) {
+            .petal {
+                width: 6px;
+                height: 6px;
+            }
+            
+            .tet-banner {
+                padding: 0.5rem !important;
+            }
+        }
+        
+        /* Safe area for notch devices */
+        @supports (padding: env(safe-area-inset-bottom)) {
+            body {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
+    </style>
+    
+        
+        
+    </head>
+<body class="flex flex-col min-h-screen relative">
+    
+    <!-- Background Music -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="nhac.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- Music Toggle Button -->
+    <div class="music-toggle" id="musicToggle" onclick="toggleMusic()">
+        <span class="music-tooltip" id="musicTooltip">Bật nhạc</span>
+        <i class="fas fa-volume-mute" id="musicIcon"></i>
+    </div>
+    
+    <!-- Animated Background Tết -->
+    <div class="bg-animated">
+        <!-- Hoa đào rơi -->
+        <div class="petal" style="left: 3%; animation-duration: 10s; animation-delay: 0s;"></div>
+        <div class="petal" style="left: 12%; animation-duration: 12s; animation-delay: 1s;"></div>
+        <div class="petal" style="left: 22%; animation-duration: 11s; animation-delay: 2s;"></div>
+        <div class="petal" style="left: 32%; animation-duration: 13s; animation-delay: 0.5s;"></div>
+        <div class="petal" style="left: 42%; animation-duration: 10s; animation-delay: 3s;"></div>
+        <div class="petal" style="left: 52%; animation-duration: 12s; animation-delay: 1.5s;"></div>
+        <div class="petal" style="left: 62%; animation-duration: 11s; animation-delay: 2.5s;"></div>
+        <div class="petal" style="left: 72%; animation-duration: 13s; animation-delay: 0.8s;"></div>
+        <div class="petal" style="left: 82%; animation-duration: 10s; animation-delay: 1.8s;"></div>
+        <div class="petal" style="left: 92%; animation-duration: 12s; animation-delay: 3.5s;"></div>
+        
+        <!-- Pháo hoa -->
+        <div class="firework" style="left: 8%; top: 8%; color: #ffd700; animation-delay: 0s;"></div>
+        <div class="firework" style="right: 12%; top: 12%; color: #ff6b6b; animation-delay: 0.8s;"></div>
+        <div class="firework" style="left: 15%; top: 5%; color: #ff69b4; animation-delay: 1.6s;"></div>
+        <div class="firework" style="right: 20%; top: 10%; color: #ffd700; animation-delay: 2.4s;"></div>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="nav-tet text-white text-sm font-semibold fixed w-full z-40 top-0 start-0">
+        <div class="max-w-screen-xl flex flex-wrap justify-between items-center mx-auto p-3 xl:py-3 xl:px-0">
+            
+            <!-- Logo -->
+            <div class="block relative align-middle w-8 h-8">
+                <div class="flex items-center xl:absolute xl:left-0">
+                    <a href="/" class="flex space-x-2 sm:space-x-3 rtl:space-x-reverse items-center">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-red-600 to-red-800 rounded-lg sm:rounded-xl flex items-center justify-center border border-yellow-500/50">
+                            <i class="fas fa-gamepad text-yellow-400 text-sm sm:text-lg"></i>
+                        </div>
+                        <span class="text-base sm:text-lg font-bold whitespace-nowrap gold-text uppercase">HackSieuCap.Pro</span>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- User Menu / Login Button -->
+            <div class="xl:w-8 h-8 relative rtl:space-x-reverse items-center xl:order-last flex gap-2">
+                <div class="xl:absolute xl:right-0 flex xl:order-2 space-x-2 xl:space-x-0 items-center gap-1 sm:gap-2">
+                    
+                                            <!-- Desktop: Dropdown User Menu -->
+                        <div class="relative hidden xl:block">
+                            <button id="userMenuButton" type="button" class="flex items-center gap-2 bg-red-900/50 border border-yellow-500/30 px-3 py-2 hover:bg-red-800/50 rounded-lg">
+                                <div class="text-right">
+                                    <div class="text-sm font-bold text-yellow-400">AnhPhong123</div>
+                                    <div class="text-xs text-green-400 font-semibold">0 đ</div>
+                                </div>
+                                <svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            
+                            <!-- Dropdown Menu -->
+                            <div id="userDropdown" class="hidden absolute right-0 mt-2 w-56 bg-gradient-to-b from-red-900 to-red-950 border border-yellow-500/30 rounded-lg shadow-xl z-50">
+                                <ul class="py-2">
+                                    <li>
+                                        <a href="/info.php" class="block px-4 py-2 text-sm text-gray-200 hover:bg-red-800/50 hover:text-yellow-400">
+                                            <span class="flex items-center gap-2">
+                                                <i class="fas fa-user w-4"></i>
+                                                Thông tin cá nhân
+                                            </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/purchase-history.php" class="block px-4 py-2 text-sm text-gray-200 hover:bg-red-800/50 hover:text-yellow-400">
+                                            <span class="flex items-center gap-2">
+                                                <i class="fas fa-shopping-bag w-4"></i>
+                                                Lịch sử mua sản phẩm
+                                            </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/recharge-history.php" class="block px-4 py-2 text-sm text-gray-200 hover:bg-red-800/50 hover:text-yellow-400">
+                                            <span class="flex items-center gap-2">
+                                                <i class="fas fa-credit-card w-4"></i>
+                                                Lịch sử nạp tiền
+                                            </span>
+                                        </a>
+                                    </li>
+                                                                        <li class="border-t border-yellow-500/20 mt-2 pt-2">
+                                        <a href="/logout.php" class="block px-4 py-2 text-sm text-red-400 hover:bg-red-500/20">
+                                            <span class="flex items-center gap-2">
+                                                <i class="fas fa-sign-out-alt w-4"></i>
+                                                Đăng xuất
+                                            </span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                                        
+                    <button data-collapse-toggle="navbar-sticky" type="button" class="inline-flex border border-yellow-500/30 items-center bg-red-900/50 p-2 w-9 h-9 justify-center text-yellow-400 rounded-lg xl:hidden hover:bg-red-800/50" aria-controls="navbar-sticky" aria-expanded="false">
+                        <span class="sr-only">Open menu</span>
+                        <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Navigation Menu -->
+            <div class="items-center justify-between hidden w-full xl:flex xl:w-auto" id="navbar-sticky">
+                <ul class="flex flex-col bg-gradient-to-b from-red-900 to-red-950 xl:bg-transparent xl:p-0 mt-4 border border-yellow-500/30 xl:border-0 rounded-lg xl:space-x-3 rtl:space-x-reverse xl:flex-row xl:mt-0">
+                    
+                    <!-- Mobile: User Info (chỉ hiện trên mobile khi đã login) -->
+                                        <li class="xl:hidden border-b border-yellow-500/20 pb-3 mb-2">
+                        <div class="flex items-center justify-between px-4 py-2">
+                            <div>
+                                <div class="text-sm font-bold text-yellow-400">🧧 AnhPhong123</div>
+                                <div class="text-xs text-green-400 font-semibold mt-1">💰 0 đ</div>
+                            </div>
+                            <a href="/logout.php" class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg transition border border-yellow-500/30">
+                                Đăng xuất
+                            </a>
+                        </div>
+                    </li>
+                                        
+                    <li>
+                        <a href="/" class="block hover:bg-red-800/50 text-white hover:text-yellow-400 p-2 rounded-lg">🏠 Trang chủ</a>
+                    </li>
+                    <li>
+                        <a href="/buy-key.php" class="block hover:bg-red-800/50 text-white hover:text-yellow-400 p-2 rounded-lg">🔑 Mua Key</a>
+                    </li>
+                    <li>
+                        <a href="/payment.php" class="block hover:bg-red-800/50 text-white hover:text-yellow-400 p-2 rounded-lg">💳 Nạp tiền</a>
+                    </li>
+                    <li>
+                        <a href="/notice.php" class="block hover:bg-red-800/50 text-white hover:text-yellow-400 p-2 rounded-lg">📢 Thông báo</a>
+                    </li>
+                    
+                    <!-- Mobile: User Menu Links (chỉ hiện trên mobile khi đã login) -->
+                                        <li class="xl:hidden">
+                        <a href="/info.php" class="block hover:bg-red-800/50 text-white hover:text-yellow-400 p-2 rounded-lg">
+                            👤 Thông tin cá nhân
+                        </a>
+                    </li>
+                    <li class="xl:hidden">
+                        <a href="/purchase-history.php" class="block hover:bg-red-800/50 text-white hover:text-yellow-400 p-2 rounded-lg">
+                            🛒 Lịch sử mua sản phẩm
+                        </a>
+                    </li>
+                    <li class="xl:hidden">
+                        <a href="/recharge-history.php" class="block hover:bg-red-800/50 text-white hover:text-yellow-400 p-2 rounded-lg">
+                            💳 Lịch sử nạp tiền
+                        </a>
+                    </li>
+                                                        </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full max-w-screen-xl px-3 xl:px-0 xl:mx-auto flex flex-col mt-16 sm:mt-20 space-y-4 sm:space-y-6 relative z-10">
+        
+        <!-- Tết Banner -->
+        <div class="tet-banner rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center mt-2">
+            <div class="flex items-center justify-center gap-2 sm:gap-4">
+                <span class="text-2xl sm:text-3xl lantern">🏮</span>
+                <div>
+                    <p class="text-yellow-300 font-bold text-base sm:text-xl">🎊 CHÚC MỪNG NĂM MỚI 2026 🎊</p>
+                    <p class="text-yellow-100 text-xs sm:text-sm">Năm Bính Ngọ - An Khang Thịnh Vượng - Vạn Sự Như Ý</p>
+                </div>
+                <span class="text-2xl sm:text-3xl lantern" style="animation-delay: 0.5s;">🏮</span>
+            </div>
+        </div>
+        
+        <!-- Breadcrumb -->
+        <nav class="flex" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+                <li class="inline-flex items-center">
+                    <a href="/" class="inline-flex items-center text-sm font-medium text-yellow-500 hover:text-yellow-400">
+                        <svg class="w-3 h-3 me-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+                        </svg>
+                        Trang chủ
+                    </a>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Hero Section -->
+        <div class="w-full">
+            <div class="hero-tet rounded-xl sm:rounded-2xl flex flex-col gap-3 px-4 sm:px-6 py-6 sm:py-8 text-center">
+                <h2 class="font-extrabold text-lg sm:text-xl md:text-3xl gold-text uppercase">
+                    🎮 HackSieuCap.Pro - Hệ Thống Tools Casino Đẳng Cấp Uy Tín Mọi Thời Đại                </h2>
+                <div class="xl:w-2/3 mx-auto">
+                    <p class="font-medium text-gray-300 break-words whitespace-normal text-xs sm:text-sm">
+                        🚀 Dẫn đầu công nghệ – Làm chủ mọi cuộc chơi casino online! Tools thông minh với thuật toán phân tích chuyên sâu: Tài Xỉu, Sicbo, Baccarat, Volta, Xóc Đĩa, Rồng Hổ - Nâng cao tỷ lệ thắng, kiểm soát rủi ro, tối ưu lợi nhuận
+                    </p>
+                </div>
+                <div class="xl:w-2/3 w-full mx-auto glass-card-tet flex-col flex p-3 sm:p-4 rounded-xl">
+                    <ul class="flex flex-wrap justify-center gap-2 font-semibold uppercase text-xs sm:text-sm">
+                        <li class="w-auto"><span class="text-yellow-400 capitalize">💰 Nạp tiền Nhanh:</span></li>
+                        <li class="w-auto">
+                            <a href="/payment.php" class="inline-block">
+                                <span class="text-sky-400 px-2 py-1 rounded-md bg-sky-500/20 hover:bg-sky-500/30 transition">Thẻ cào</span>
+                            </a>
+                        </li>
+                        <li class="w-auto">
+                            <a href="/payment.php" class="inline-block">
+                                <span class="text-pink-400 px-2 py-1 rounded-md bg-pink-500/20 hover:bg-pink-500/30 transition">Momo</span>
+                            </a>
+                        </li>
+                        <li class="w-auto">
+                            <a href="/payment.php" class="inline-block">
+                                <span class="text-green-400 px-2 py-1 rounded-md bg-green-500/20 hover:bg-green-500/30 transition">Ngân hàng</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="my-3 text-left">
+                        <ul class="space-y-1 text-xs sm:text-sm text-gray-300">
+                            <li>📢 KÊNH THÔNG BÁO: <strong class="text-yellow-400"><a href="https://t.me/tutapantixahoi" target="_blank">HackSieuCap Community</a></strong></li>
+                            <li>👤 FB cá nhân: <strong class="text-yellow-400"><a href="https://www.facebook.com/hacksieucappro" target="_blank">FB ADMIN ĐẲNG CẤP</a></strong></li>
+                            <li>📱 Telegram admin: <strong class="text-yellow-400"><a href="https://t.me/MATTINHNGUOI" target="_blank">ADMIN VUA LỌ</a></strong></li>
+                            <li>💬 NHÓM THẢO LUẬN: <strong class="text-yellow-400"><a href="https://t.me/hacksieucappro" target="_blank">THẢO LUẬN LỌ FREE</a></strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Games Section -->
+        <div class="w-full">
+            <div class="my-3 font-extrabold uppercase text-xl sm:text-2xl md:text-3xl">
+                <h3 class="self-center text-white">DANH MỤC <span class="gold-text">TOOLS GAME</span> 🎮</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
+                
+                <!-- Tools Game - Chỉ có 1 mục duy nhất -->
+                <div class="game-card-tet group rounded-xl sm:rounded-2xl justify-stretch h-full flex flex-col gap-2 p-4 sm:p-6">
+                    <div class="rounded-xl overflow-hidden">
+                        <a href="/games.php">
+                            <img src="https://hacksieucap.pro/logo/logo1.png" alt="TOOLS GAME" class="w-full h-auto object-cover hover:scale-105 transition duration-300">
+                        </a>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-lg sm:text-xl uppercase text-yellow-400">🎮 TOOLS GAME</h3>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <p class="text-wrap transition overflow-hidden font-normal text-gray-300 text-xs sm:text-sm">
+                            Truy cập toàn bộ tools game: Tài Xỉu, Sicbo, Baccarat, Volta, Xóc Đĩa, DG, SEXY và nhiều game khác.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <a href="/games.php" class="btn-tet block text-center text-white w-full rounded-xl p-2 sm:p-3 font-semibold uppercase text-sm sm:text-base">
+                            🎯 Thuê Tool
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Tools Free - Miễn phí -->
+                <div class="game-card-tet group rounded-xl sm:rounded-2xl justify-stretch h-full flex flex-col gap-2 p-4 sm:p-6">
+                    <div class="rounded-xl overflow-hidden">
+                        <a href="/TOOLSFREE.php">
+                            <img src="https://hacksieucap.pro/logo/logo2.png" alt="TOOLS FREE" class="w-full h-auto object-cover hover:scale-105 transition duration-300">
+                        </a>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-lg sm:text-xl uppercase text-green-400">🎁 TOOLS FREE</h3>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <p class="text-wrap transition overflow-hidden font-normal text-gray-300 text-xs sm:text-sm">
+                            Trải nghiệm miễn phí: Tài Xỉu Sunwin, Sicbo Sunwin, 789Club, 68GB MD5, B52 và nhiều game khác. Không cần key!
+                        </p>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <a href="/TOOLSFREE.php" class="block text-center bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white w-full rounded-xl p-2 sm:p-3 font-semibold uppercase border border-green-400/30 text-sm sm:text-base">
+                            🎁 Dùng miễn phí
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Thảo Mãn Thú Tính - Adult Content -->
+                <div class="game-card-tet group rounded-xl sm:rounded-2xl justify-stretch h-full flex flex-col gap-2 p-4 sm:p-6 border-2 border-pink-500/50">
+                    <div class="rounded-xl overflow-hidden">
+                        <a href="/adult-videos.php">
+                            <img src="/logo/logo3.png" alt="THẢO MÃN THÚ TÍNH" class="w-full h-auto object-cover rounded-lg hover:scale-105 transition duration-300">
+                        </a>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-lg sm:text-xl uppercase text-pink-400">🔞 THẢO MÃN THÚ TÍNH</h3>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <p class="text-wrap transition text-pink-300 overflow-hidden font-normal text-xs sm:text-sm">
+                            Nội dung dành cho người trên 18 tuổi. Chỉ 50.000đ để xem toàn bộ video trong 1 tháng. Không cần key!
+                        </p>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <a href="/adult-videos.php" class="block text-center bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white w-full rounded-xl p-2 sm:p-3 font-semibold uppercase border border-pink-400/30 text-sm sm:text-base">
+                            💖 Xem ngay (50k/tháng)
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Thuê API Game -->
+                <div class="game-card-tet group rounded-xl sm:rounded-2xl justify-stretch h-full flex flex-col gap-2 p-4 sm:p-6 border-2 border-blue-500/50">
+                    <div class="rounded-xl overflow-hidden">
+                        <a href="/api-games.php">
+                            <img src="/logo/logo4.png" alt="THUÊ API GAME" class="w-full h-auto object-cover rounded-lg hover:scale-105 transition duration-300">
+                        </a>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-lg sm:text-xl uppercase text-blue-400">🎮 THUÊ API GAME</h3>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <p class="text-wrap transition text-blue-300 overflow-hidden font-normal text-xs sm:text-sm">
+                            Thuê API key game chất lượng cao. Thanh toán bằng số dư. Thời hạn linh hoạt. Giá cả phải chăng!
+                        </p>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <a href="/api-games.php" class="block text-center bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white w-full rounded-xl p-2 sm:p-3 font-semibold uppercase border border-blue-400/30 text-sm sm:text-base">
+                            ⚡ Thuê ngay
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Đại Lý -->
+                <div class="game-card-tet group rounded-xl sm:rounded-2xl justify-stretch h-full flex flex-col gap-2 p-4 sm:p-6 border-2 border-purple-500/50">
+                    <div class="rounded-xl overflow-hidden">
+                        <a href="/agent.php">
+                            <img src="/logo/logo5.png" alt="ĐẠI LÝ" class="w-full h-auto object-cover rounded-lg hover:scale-105 transition duration-300">
+                        </a>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-lg sm:text-xl uppercase text-purple-400">👔 ĐẠI LÝ</h3>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <p class="text-wrap transition text-purple-300 overflow-hidden font-normal text-xs sm:text-sm">
+                            🔥 Đăng ký đại lý Tools Game – mua key giá rẻ hơn, hỗ trợ tạo website riêng, đấu API sẵn, có admin hỗ trợ kỹ thuật từ A–Z, phù hợp kinh doanh online và triển khai nhanh 🚀
+                        </p>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <a href="/agent.php" class="block text-center bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white w-full rounded-xl p-2 sm:p-3 font-semibold uppercase border border-purple-400/30 text-sm sm:text-base">
+                            🤝 Đăng ký ngay
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- TOOLS NHÓM BOT MD5 + #PHIÊN TELEGRAM -->
+                <div class="game-card-tet group rounded-xl sm:rounded-2xl justify-stretch h-full flex flex-col gap-2 p-4 sm:p-6 border-2 border-orange-500/50">
+                    <div class="rounded-xl overflow-hidden">
+                        <a href="/telegram-bot-detail.php">
+                            <img src="https://hacksieucap.pro/logo/logo6.png" alt="TOOLS NHÓM BOT MD5 + #PHIÊN TELEGRAM" class="w-full h-auto object-cover rounded-lg hover:scale-105 transition duration-300">
+                        </a>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-lg sm:text-xl uppercase text-orange-400">📱 TOOLS NHÓM BOT</h3>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <p class="text-wrap transition text-orange-300 overflow-hidden font-normal text-xs sm:text-sm">
+                            🤖 Tools nhóm bot cao cấp hỗ trợ MD5 và lấy phiên từ Telegram. Tự động thông báo kết quả real-time cho nhóm cá cược chuyên nghiệp. Giá chỉ từ 36k/3 ngày!
+                        </p>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <a href="/telegram-bot-detail.php" class="block text-center bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white w-full rounded-xl p-2 sm:p-3 font-semibold uppercase border border-orange-400/30 text-sm sm:text-base">
+                            📱 Xem chi tiết
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- CHAT CỘNG ĐỒNG -->
+                <div class="game-card-tet group rounded-xl sm:rounded-2xl justify-stretch h-full flex flex-col gap-2 p-4 sm:p-6 border-2 border-cyan-500/50">
+                    <div class="rounded-xl overflow-hidden">
+                        <a href="/community-chat.php">
+                            <img src="https://hacksieucap.pro/logo/logo7.png" alt="CHAT CỘNG ĐỒNG" class="w-full h-auto object-cover rounded-lg hover:scale-105 transition duration-300">
+                        </a>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-lg sm:text-xl uppercase text-cyan-400">💬 CHAT CỘNG ĐỒNG</h3>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <p class="text-wrap transition text-cyan-300 overflow-hidden font-normal text-xs sm:text-sm">
+                            💭 Chat cộng đồng real-time, trao đổi, chia sẻ kinh nghiệm mua bán key, thảo luận về tools và game. Gửi hình ảnh, kết nối với anh em cùng đam mê!
+                        </p>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <a href="/community-chat.php" class="block text-center bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white w-full rounded-xl p-2 sm:p-3 font-semibold uppercase border border-cyan-400/30 text-sm sm:text-base">
+                            💬 Vào chat ngay
+                        </a>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Footer Info Section -->
+        <div class="w-full my-4 sm:my-8">
+            <div class="glass-card-tet rounded-xl sm:rounded-2xl p-4 sm:p-6">
+                <h3 class="font-bold text-xl sm:text-2xl gold-text mb-4">🔥 HackSieuCap.Pro – Hệ Thống Tools Casino Đẳng Cấp, Uy Tín Mọi Thời Đại 🔥</h3>
+                <div class="text-gray-300 space-y-3 text-xs sm:text-sm">
+                    <p><strong class="text-yellow-400">🚀 Dẫn đầu công nghệ – Làm chủ mọi cuộc chơi casino online!</strong></p>
+                    <p>HackSieuCap.Pro mang đến bộ <strong class="text-yellow-400">TOOLS GAME CASINO THÔNG MINH</strong> với thuật toán phân tích chuyên sâu, giúp người chơi nâng cao tỷ lệ thắng – kiểm soát rủi ro – tối ưu lợi nhuận.</p>
+                    
+                    <h4 class="font-bold text-base sm:text-lg text-yellow-400 mt-4">🎯 HỖ TRỢ ĐA DẠNG GAME HOT NHẤT HIỆN NAY</h4>
+                    <ul class="list-none space-y-2">
+                        <li>🎲 <strong class="text-yellow-300">Tài Xỉu</strong> – Phân tích cầu, đọc xu hướng, dự đoán chuẩn</li>
+                        <li>🃏 <strong class="text-yellow-300">Game Bài (Baccarat, Poker)</strong> – Hỗ trợ chiến thuật, soi kết quả</li>
+                        <li>🥣 <strong class="text-yellow-300">Xóc Đĩa</strong> – Bắt cầu, chống gãy cầu, phân tích xác suất</li>
+                        <li>⚡ <strong class="text-yellow-300">Volta</strong> – Dự đoán theo thuật toán riêng</li>
+                        <li>🎰 <strong class="text-yellow-300">Sicbo, Rồng Hổ, Slot</strong> – Phân tích lịch sử, hỗ trợ lựa chọn cửa an toàn</li>
+                    </ul>
+                    
+                    <h4 class="font-bold text-base sm:text-lg text-yellow-400 mt-4">💎 ƯU ĐIỂM NỔI BẬT</h4>
+                    <ul class="list-none space-y-1">
+                        <li>✔️ Thuật toán độc quyền – Cập nhật liên tục</li>
+                        <li>✔️ Tốc độ xử lý nhanh – Chính xác cao</li>
+                        <li>✔️ Giao diện đơn giản – Dễ sử dụng</li>
+                        <li>✔️ Hỗ trợ nhiều nền tảng casino</li>
+                        <li>✔️ Hoạt động ổn định – Bảo mật tuyệt đối</li>
+                    </ul>
+                </div>
+                
+                <h3 class="font-bold text-xl sm:text-2xl gold-text mt-6 mb-4">📋 Điều khoản sử dụng</h3>
+                <div class="text-gray-300 space-y-2 text-xs sm:text-sm">
+                    <p>Chúng tôi làm việc một cách chuyên nghiệp, uy tín, nhanh chóng và luôn đặt quyền lợi của bạn lên hàng đầu</p>
+                    <ul class="list-disc list-inside space-y-1 ml-4">
+                        <li>Key đã kích hoạt KHÔNG được hoàn trả</li>
+                        <li>Số dư tài khoản KHÔNG hoàn tiền. Bạn có thể chuyển nhượng cho người khác</li>
+                        <li>Tools chỉ mang tính chất hỗ trợ phân tích, không đảm bảo 100% chính xác</li>
+                        <li>Người dùng tự chịu trách nhiệm về quyết định đặt cược của mình</li>
+                        <li>Vui lòng sử dụng tools có trách nhiệm và quản lý vốn hợp lý</li>
+                        <li>Liên hệ admin để được tư vấn sử dụng hiệu quả nhất</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-tet py-6 sm:py-8 mt-8 sm:mt-12 relative z-10">
+        <div class="max-w-screen-xl mx-auto px-3 xl:px-0">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                <div>
+                    <h4 class="font-bold text-lg sm:text-xl mb-3 gold-text flex items-center gap-2">
+                        🏮 HackSieuCap.Pro                    </h4>
+                    <p class="text-xs sm:text-sm text-gray-300">HackSieuCap.Pro là nền tảng TOOLS GAME CASINO chuyên nghiệp, cung cấp các công cụ hỗ trợ phân tích và dự đoán cho nhiều game hot như Tài Xỉu, Sicbo, Baccarat, Xóc Đĩa, Volta, Bầu Cua, DG, SEXY và nhiều trò chơi casino trực tuyến khác.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg sm:text-xl mb-3 text-yellow-400">🎯 Tiện ích</h4>
+                    <ul class="space-y-2 text-xs sm:text-sm text-gray-300">
+                        <li><a href="/notice.php" class="hover:text-yellow-400 transition">📢 Thông báo</a></li>
+                        <li><a href="/payment.php" class="hover:text-yellow-400 transition">💳 Nạp tiền</a></li>
+                        <li><a href="/games.php" class="hover:text-yellow-400 transition">🎮 Games</a></li>
+                        <li><a href="/community-chat.php" class="hover:text-yellow-400 transition">💬 Chat cộng đồng</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg sm:text-xl mb-3 text-yellow-400">🧧 Chúc Mừng Năm Mới 2026</h4>
+                    <p class="text-xs sm:text-sm text-gray-300">
+                        🏮 Năm Bính Ngọ - Mã Đáo Thành Công<br>
+                        🎊 Chúc quý khách An Khang Thịnh Vượng<br>
+                        💰 Tiền Vô Như Nước, Phát Tài Phát Lộc<br>
+                        🎉 VUA LỌ HACKSIEUCAP.PRO
+                    </p>
+                </div>
+            </div>
+            <div class="border-t border-yellow-500/30 mt-4 sm:mt-6 pt-4 sm:pt-6 text-center text-xs sm:text-sm text-gray-400">
+                <p>🏮 &copy; 2024-2026 HackSieuCap.Pro. All rights reserved. 🧧</p>
+                <p class="text-yellow-500 mt-1">🎊 Chúc Mừng Năm Mới Bính Ngọ 2026 - An Khang Thịnh Vượng 🎊</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Menu Toggle & User Dropdown Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dark Mode Toggle
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function() {
+                    if (document.documentElement.classList.contains('dark')) {
+                        // Chuyển sang light mode
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('theme', 'light');
+                    } else {
+                        // Chuyển sang dark mode
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('theme', 'dark');
+                    }
+                });
+            }
+            
+            // Mobile menu toggle
+            const toggleButton = document.querySelector('[data-collapse-toggle="navbar-sticky"]');
+            const navbar = document.getElementById('navbar-sticky');
+            
+            if (toggleButton && navbar) {
+                toggleButton.addEventListener('click', function() {
+                    navbar.classList.toggle('hidden');
+                });
+            }
+            
+            // User dropdown menu
+            const userMenuButton = document.getElementById('userMenuButton');
+            const userDropdown = document.getElementById('userDropdown');
+            
+            if (userMenuButton && userDropdown) {
+                userMenuButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('hidden');
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!userMenuButton.contains(e.target) && !userDropdown.contains(e.target)) {
+                        userDropdown.classList.add('hidden');
+                    }
+                });
+            }
+        });
+    </script>
+
+    <!-- Fake Notification System -->
+    <style>
+        .toast-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(220, 38, 38, 0.4);
+            z-index: 9999;
+            animation: slideIn 0.5s ease-out, slideOut 0.5s ease-in 6.5s;
+            max-width: 320px;
+            font-family: system-ui, -apple-system, sans-serif;
+            border: 2px solid rgba(255, 215, 0, 0.5);
+        }
+        
+        @media (max-width: 640px) {
+            .toast-notification {
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+                padding: 10px 16px;
+                font-size: 0.875rem;
+            }
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+        
+        .toast-notification .toast-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .toast-notification .toast-body {
+            font-size: 13px;
+            line-height: 1.5;
+            opacity: 0.95;
+        }
+        
+        .toast-notification .toast-icon {
+            font-size: 24px;
+        }
+        
+        @media (max-width: 640px) {
+            .toast-notification {
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+        }
+    </style>
+    
+    <script>
+        // Danh sách tên người nạp tiền
+        const depositUsernames = [
+            'AnhTuan***', 'MinhQuan***', 'HoangLong***', 'QuocBao***', 'DucAnh***',
+            'ThanhTung***', 'VanHung***', 'NgocAnh***', 'TranDuc***', 'LeMinh***',
+            'PhamHieu***', 'NguyenKha***', 'VoTan***', 'BuiDung***', 'DoanhNghi***',
+            'HaiDang***', 'ThanhDat***', 'QuangHuy***', 'DinhTri***', 'XuanBach***',
+            'TienDat***', 'ManhCuong***', 'DuyKhanh***', 'VietAnh***', 'HuuNghia***',
+            'TrongNhan***', 'PhucLong***', 'AnhKiet***', 'BaoKhang***', 'ChauMy***',
+            'HoangNam***', 'VanThanh***', 'DucToan***', 'MinhTri***', 'QuangVinh***',
+            'ThanhPhong***', 'VanKien***', 'NgocSon***', 'TranBinh***', 'LeHung***',
+            'PhamDat***', 'NguyenTuan***', 'VoDuc***', 'BuiQuang***', 'DoanhTien***',
+            'HaiMinh***', 'ThanhLong***', 'QuangDung***', 'DinhHieu***', 'XuanTrung***',
+            'TienPhong***', 'ManhHung***', 'DuyThanh***', 'VietDuc***', 'HuuTan***',
+            'TrongDat***', 'PhucThanh***', 'AnhDung***', 'BaoLong***', 'ChauAnh***',
+            'user9876***', 'vip2025***', 'pro8888***', 'king777***', 'master999***',
+            'alpha888***', 'beta777***', 'gamer555***', 'hunter888***', 'winner999***',
+            'dragon88***', 'phoenix99***', 'tiger777***', 'eagle888***', 'shark999***'
+        ];
+        
+        // Danh sách tên người mua key
+        const purchaseUsernames = [
+            'AnhTuanX9***', 'MinhQuanK7***', 'HoangLongZ8***', 'QuocBaoTQ***', 'DucAnhVN***',
+            'ThanhTungHD***', 'VanHung88***', 'NgocAnhQT***', 'TranDucX1***', 'LeMinhPro***',
+            'PhamHieuNT***', 'NguyenKhaXK***', 'VoTan88***', 'BuiDungHD***', 'DoanhNghiX***',
+            'HaiDang79***', 'ThanhDatQH***', 'QuangHuy88***', 'DinhTriX9***', 'XuanBachVN***',
+            'TienDatPro***', 'ManhCuongHD***', 'DuyKhanhX7***', 'VietAnh79***', 'HuuNghiaQT***',
+            'TrongNhan88***', 'PhucLongXK***', 'AnhKietHD***', 'BaoKhangVN***', 'ChauMy79***',
+            'HoangNamPro***', 'VanThanhX9***', 'DucToanHD***', 'MinhTriVN***', 'QuangVinhK8***',
+            'ThanhPhongQT***', 'VanKien88***', 'NgocSonX7***', 'TranBinhNT***', 'LeHungXK***',
+            'PhamDat79***', 'NguyenTuanQH***', 'VoDuc88***', 'BuiQuangHD***', 'DoanhTienX9***',
+            'HaiMinhVN***', 'ThanhLongPro***', 'QuangDungX8***', 'DinhHieuK7***', 'XuanTrungQT***',
+            'TienPhong88***', 'ManhHungNT***', 'DuyThanhX9***', 'VietDuc79***', 'HuuTanVN***',
+            'TrongDatPro***', 'PhucThanhHD***', 'AnhDungX7***', 'BaoLongK8***', 'ChauAnhQT***',
+            'proPlayer***', 'masterGame***', 'kingBet***', 'vipper***', 'legendX9***',
+            'titanPro***', 'dragonX8***', 'phoenixVN***', 'tigerK7***', 'eagleHD***',
+            'sharkPro***', 'wolfX9***', 'lionK8***', 'bearVN***', 'hawkQT***'
+        ];
+        
+        // Danh sách loại key
+        const keyTypes = [
+            'Key 🎮 TOOLS GAME', '📱 TOOLS NHÓM BOT MD5 + #PHIÊN', 'Key riêng 1 ngày', 'Key Public 3 giờ', 'Key riêng vĩnh viễn', '🎮 THUÊ API GAME'
+        ];
+        
+        // Danh sách số tiền nạp
+        const depositAmounts = [
+            50000, 36000, 26000, 230000, 10000, 16000
+        ];
+        
+        // Hàm random
+        function getRandomItem(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+        
+        // Hàm format tiền
+        function formatMoneyNotif(amount) {
+            return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
+        }
+        
+        // Hàm tạo thông báo
+        function createNotification() {
+            const type = Math.random() > 0.5 ? 'deposit' : 'purchase';
+            let username;
+            
+            let icon, title, message, bgGradient;
+            
+            if (type === 'deposit') {
+                username = getRandomItem(depositUsernames);  // Dùng tên riêng cho nạp tiền
+                const amount = getRandomItem(depositAmounts);
+                icon = '💰';
+                title = 'Nạp tiền thành công';
+                message = `<strong>${username}</strong> vừa nạp <strong>${formatMoneyNotif(amount)}</strong> vào tài khoản`;
+                bgGradient = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            } else {
+                username = getRandomItem(purchaseUsernames);  // Dùng tên riêng cho mua key
+                const keyType = getRandomItem(keyTypes);
+                icon = '🎮';
+                title = 'Mua key thành công';
+                message = `<strong>${username}</strong> vừa mua <strong>${keyType}</strong>`;
+                bgGradient = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+            }
+            
+            // Tạo phần tử toast
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = bgGradient;
+            toast.innerHTML = `
+                <div class="toast-header">
+                    <span class="toast-icon">${icon}</span>
+                    <span>${title}</span>
+                </div>
+                <div class="toast-body">${message}</div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Xóa sau 7 giây
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, 7000);
+        }
+        
+        // Hiển thị thông báo đầu tiên sau 3 giây
+        setTimeout(() => {
+            createNotification();
+            
+            // Sau đó hiển thị mỗi 7 giây
+            setInterval(() => {
+                createNotification();
+            }, 7000);
+        }, 3000);
+    </script>
+    
+    <!-- Background Music Control Script -->
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        const musicIcon = document.getElementById('musicIcon');
+        const musicTooltip = document.getElementById('musicTooltip');
+        let isPlaying = false;
+        
+        // Kiểm tra trạng thái nhạc từ localStorage
+        function initMusic() {
+            const musicState = localStorage.getItem('bgMusicPlaying');
+            if (musicState === 'true') {
+                playMusic();
+            }
+        }
+        
+        // Phát nhạc
+        function playMusic() {
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                updateMusicUI();
+                localStorage.setItem('bgMusicPlaying', 'true');
+            }).catch((error) => {
+                console.log('Autoplay bị chặn, user cần click để phát nhạc');
+            });
+        }
+        
+        // Dừng nhạc
+        function pauseMusic() {
+            bgMusic.pause();
+            isPlaying = false;
+            updateMusicUI();
+            localStorage.setItem('bgMusicPlaying', 'false');
+        }
+        
+        // Toggle nhạc
+        function toggleMusic() {
+            if (isPlaying) {
+                pauseMusic();
+            } else {
+                playMusic();
+            }
+        }
+        
+        // Cập nhật UI
+        function updateMusicUI() {
+            if (isPlaying) {
+                musicIcon.className = 'fas fa-volume-up';
+                musicToggle.classList.add('playing');
+                musicTooltip.textContent = 'Tắt nhạc';
+            } else {
+                musicIcon.className = 'fas fa-volume-mute';
+                musicToggle.classList.remove('playing');
+                musicTooltip.textContent = 'Bật nhạc';
+            }
+        }
+        
+        // Tự động phát khi user tương tác với trang
+        document.addEventListener('click', function autoplayHandler() {
+            const musicState = localStorage.getItem('bgMusicPlaying');
+            if (musicState !== 'false') {
+                playMusic();
+            }
+            document.removeEventListener('click', autoplayHandler);
+        }, { once: true });
+        
+        // Khởi tạo khi trang load
+        document.addEventListener('DOMContentLoaded', function() {
+            initMusic();
+            
+            // Kiểm tra thời gian ẩn popup (15 phút)
+            const popupHideUntil = localStorage.getItem('popup_hide_until');
+            const now = Date.now();
+            
+            if (!popupHideUntil || now > parseInt(popupHideUntil)) {
+                // Hiện popup thông báo ngay khi vào trang
+                Swal.fire({
+                    title: '📢 THÔNG BÁO MỚI',
+                    html: `
+                        <div class="text-center">
+                            <p class="text-yellow-400 font-bold mb-4">Chào mừng bạn đến với hacksieucap.pro!</p>
+                            <p class="text-gray-300">Chúng tôi có những cập nhật mới quan trọng dành cho bạn.</p>
+                            <p class="text-gray-300 mt-2">Vui lòng kiểm tra trang thông báo để biết các game gì ngược tool hoặc cần ngược tool nhé .</p>
+                        </div>
+                    `,
+                    icon: 'info',
+                    background: '#1a0a0a',
+                    color: '#fff',
+                    confirmButtonText: '🚀 Xem Thông Báo',
+                    confirmButtonColor: '#dc2626',
+                    showCancelButton: true,
+                    cancelButtonText: 'Để sau',
+                    cancelButtonColor: '#4b5563',
+                    customClass: {
+                        popup: 'border border-yellow-500/30 rounded-2xl shadow-2xl',
+                        title: 'gold-text font-bold text-2xl',
+                        confirmButton: 'px-6 py-2 rounded-lg font-bold uppercase tracking-wider',
+                        cancelButton: 'px-6 py-2 rounded-lg'
+                    },
+                    backdrop: `rgba(0,0,0,0.8)` // Xóa ảnh logo.png
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = 'notice.php';
+                    } else {
+                        // Nếu user bấm "Để sau" hoặc click ra ngoài, ẩn trong 15 phút
+                        const fifteenMinutes = 15 * 60 * 1000;
+                        localStorage.setItem('popup_hide_until', Date.now() + fifteenMinutes);
+                    }
+                });
+            }
+        });
+    </script>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"df31dffe23aa4c0aada6331a60e1aac3","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+

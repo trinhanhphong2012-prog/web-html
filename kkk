@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tool Dự Đoán Tài Xỉu MD5</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    background:#020b14;
+    color:#00eaff;
+    font-family:Arial,Helvetica,sans-serif;
+    margin:0;
+    padding:20px;
+}
+h1{
+    text-align:center;
+}
+input,button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    border:none;
+    font-size:16px;
+}
+input{
+    background:#061a2b;
+    color:#00ff9c;
+}
+button{
+    background:#00eaff;
+    color:#000;
+    font-weight:bold;
+}
+.box{
+    background:#061a2b;
+    padding:15px;
+    border-radius:10px;
+    margin-top:15px;
+}
+.green{color:#00ff9c}
+.red{color:#ff3b3b}
+.small{font-size:14px;color:#aaa}
+</style>
+</head>
+
+<body>
+
+<h1>🎯 TOOL DỰ ĐOÁN TÀI XỈU</h1>
+
+<input id="md5" placeholder="Nhập MD5 (32 ký tự)">
+<button onclick="duDoan()">DỰ ĐOÁN</button>
+
+<div class="box" id="result">Chưa có dữ liệu</div>
+
+<script>
+// ==== hex_to_int ====
+function hexToInt(c){
+    return parseInt(c, 16);
+}
+
+// ==== du_doan_tai_xiu ====
+function duDoanTaiXiu(md5_input){
+    if(md5_input.length !== 32){
+        return "MD5 phải đủ 32 ký tự";
+    }
+
+    md5_input = md5_input.toLowerCase();
+
+    // Chuyển MD5 thành dãy số
+    let values = [];
+    for(let c of md5_input){
+        values.push(hexToInt(c));
+    }
+
+    // Tổng có trọng số
+    let tong = 0;
+    values.forEach((v, i) => {
+        tong += v * (i + 1);
+    });
+
+    // Chuẩn hoá %
+    let tai_percent = (tong % 100) + 1;
+    let xiu_percent = 100 - tai_percent;
+
+    let ket_qua = tai_percent > xiu_percent ? "TÀI" : "XỈU";
+
+    return {
+        md5: md5_input,
+        ket_qua: ket_qua,
+        tai: tai_percent,
+        xiu: xiu_percent
+    };
+}
+
+// ==== GIAO DIỆN ====
+function duDoan(){
+    let md5 = document.getElementById("md5").value.trim();
+    let res = duDoanTaiXiu(md5);
+
+    if(typeof res === "string"){
+        document.getElementById("result").innerHTML =
+            `<span class="red">${res}</span>`;
+        return;
+    }
+
+    document.getElementById("result").innerHTML = `
+        <b>MD5:</b> ${res.md5}<br>
+        <b>Kết quả:</b> <span class="${res.ket_qua==='TÀI'?'green':'red'}">
+            ${res.ket_qua}
+        </span><br>
+        <b>Tài (%):</b> ${res.tai}%<br>
+        <b>Xỉu (%):</b> ${res.xiu}%
+    `;
+}
+</script>
+
+</body>
+</html>

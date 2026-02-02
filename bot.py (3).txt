@@ -1,0 +1,2236 @@
+
+import logging
+import asyncio
+import httpx
+import json
+import re
+import secrets
+import string
+import os
+import random 
+import pytz
+from datetime import datetime, timedelta
+from telegram import Update, ReplyKeyboardMarkup, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import (
+    ApplicationBuilder,
+    CommandHandler,
+    ContextTypes,
+    MessageHandler,
+    filters,
+    CallbackQueryHandler
+)
+from telegram.error import BadRequest
+
+TOKEN = "8567452356:AAFwwtpIid4eASicjxeshmulEPvdn3-6HPg"
+if not TOKEN:
+    raise ValueError("TELEGRAM_BOT_TOKEN environment variable is required!")
+    
+ADMIN_ID = 7813130064
+API_URLS = {
+    "sun_tx": "https://dcmmsunwintx.onrender.com/api/taixiu/sunwin",
+    "sun_sb": "https://sunwinsicboday-sx1j.onrender.com/predict",
+    "hit_md5": "https://hitclubmd5nhahihi.onrender.com/data",
+    "hit_sb": "https://hitclubsicbodaiphuquysddsdasda.onrender.com/predict",
+    "b52_md5": "https://b52banmd5-cejq.onrender.com/api/taixiu",
+    "b52_sb": "https://b52sicbophuonghoang-us8e.onrender.com/predict",
+    "b52_tx": "https://b52banmd5-cejq.onrender.com/api/taixiu",
+    "luckywin_md5": "https://luckywinthantaiasd.onrender.com/api/taixiu/lottery",
+    "luck8_md5": "https://luckywinthantaiasd.onrender.com/api/taixiu/lottery",
+    "lc97_md5": "https://laucua79md5-tc2c.onrender.com",
+    "lc79_md5": "https://laucua79md5-tc2c.onrender.com",
+}
+
+user_cooldowns = {}
+
+DATAKEY_FILE = "datakey.json"
+
+PAYMENT_CONFIG = {
+    "buy_1d": {"name": "1 Ngày", "price": 25000, "days": 1},
+    "buy_3d": {"name": "3 Ngày", "price": 50000, "days": 3},
+    "buy_7d": {"name": "7 Ngày", "price": 100000, "days": 7},
+    "buy_30d": {"name": "1 Tháng", "price": 200000, "days": 30},
+    "buy_forever": {"name": "Vĩnh Viễn", "price": 500000, "days": 9999}
+}
+
+BANK_INFO = {
+    "account_number": "99ZP25271M36143372",
+    "bank_name": "BVank",
+    "account_name": "ZALOPAY_TRINH ANH PHONG",
+}
+
+from telegram.ext import MessageHandler, filters
+
+application.add_handler(
+    MessageHandler(filters.TEXT & ~filters.COMMAND, handle_amount)
+)
+async def handle_amount(update, context):
+    text = update.message.text.strip()
+
+    # Không phải số → bỏ qua
+    if not text.isdigit():
+        return
+
+    amount = int(text)
+    user_id = update.effective_user.id
+
+    await update.message.reply_text(
+        "🏦 THÔNG TIN CHUYỂN KHOẢN\n\n"
+        "🏦 Ngân hàng: BVBank\n"
+        "🔢 Số tài khoản: 99ZP25271M36143372\n"
+        "👤 Tên tài khoản: ZALOPAY_TRINH ANH PHONG\n"
+        f"💰 Số tiền: {amount:,} VND\n"
+        f"📝 Nội dung CK: NAP {user_id}\n\n"
+        "📌 Chuyển xong vui lòng gửi ảnh bill để admin duyệt."
+    )
+def is_admin(user_id):
+    return user_id == ADMIN_ID
+
+def generate_key(length=12):
+    return ''.join(random.choices(string.ascii_uppercase + string.digits, k=length))
+
+async def taokey(update, context):
+    user_id = update.effective_user.id
+
+    if not is_admin(user_id):
+        await update.message.reply_text("❌ Bạn không phải admin")
+        return
+
+    if not context.args:
+        await update.message.reply_text("Dùng: /taokey 1 | 24 | 72 | 168")
+        return
+
+    try:
+        hours = int(context.args[0])
+        if hours not in [1, 24, 72]:
+            raise ValueError
+    except:
+        await update.message.reply_text("❌ Chỉ dùng: /taokey 1 | 24 | 72 | 168")
+        return
+
+    key = generate_key()
+    expire_time = int(time.time()) + hours * 3600
+
+    with open(KEY_FILE, "a", encoding="utf-8") as f:
+        f.write(f"{key}|{expire_time}\n")
+
+    await update.message.reply_text(
+        f"✅ TẠO KEY THÀNH CÔNG\n\n"
+        f"🔑 Key: `{key}`\n"
+        f"⏱ Thời hạn: {hours} giờ",
+        parse_mode="Markdown"
+    )
+    logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO
+)
+logger = logging.getLogger(__name__)
+
+VIETNAM_TZ = pytz.timezone('Asia/Ho_Chi_Minh')
+
+def get_vietnam_time():
+    return datetime.now(VIETNAM_TZ)
+
+def format_vietnam_time(dt=None):
+    if dt is None:
+        dt = get_vietnam_time()
+    return dt.strftime('%Y-%m-%d %H:%M:%S')
+
+def parse_vietnam_time(time_str):
+    dt = datetime.strptime(time_str, '%Y-%m-%d %H:%M:%S')
+    return VIETNAM_TZ.localize(dt)
+
+def init_datakey_file():
+    if not os.path.exists(DATAKEY_FILE):
+        default_data = {
+            "users": {},
+            "keys": {},
+            "deposits": {},
+            "giftcodes": {},
+            "settings": {
+                "last_user_id": 0,
+                "last_key_id": 0,
+                "last_deposit_id": 0,
+                "last_giftcode_id": 0
+            }
+        }
+        with open(DATAKEY_FILE, 'w', encoding='utf-8') as f:
+            json.dump(default_data, f, ensure_ascii=False, indent=2)
+        logger.info("Đã khởi tạo file datakey.json")
+
+def load_datakey():
+    try:
+        with open(DATAKEY_FILE, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        
+        for user_id, user_data in data.get("users", {}).items():
+            if "last_deposit_time" not in user_data:
+                user_data["last_deposit_time"] = None
+            if "mute_until" not in user_data:
+                user_data["mute_until"] = None
+        
+        return data
+    except (FileNotFoundError, json.JSONDecodeError):
+        init_datakey_file()
+        return load_datakey()
+
+def save_datakey(data):
+    with open(DATAKEY_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def generate_key_id():
+    data = load_datakey()
+    data["settings"]["last_key_id"] += 1
+    save_datakey(data)
+    return data["settings"]["last_key_id"]
+
+def generate_deposit_id():
+    data = load_datakey()
+    data["settings"]["last_deposit_id"] += 1
+    save_datakey(data)
+    return data["settings"]["last_deposit_id"]
+
+def generate_giftcode_id():
+    data = load_datakey()
+    if "last_giftcode_id" not in data["settings"]:
+        data["settings"]["last_giftcode_id"] = 0
+    data["settings"]["last_giftcode_id"] += 1
+    save_datakey(data)
+    return data["settings"]["last_giftcode_id"]
+
+def create_giftcode(giftcode_type, value, max_uses, creator_id):
+    giftcode_id = generate_giftcode_id()
+    code = ''.join([str(random.randint(0, 9)) for _ in range(5)])
+    
+    giftcode_data = {
+        "giftcode_id": giftcode_id,
+        "code": code,
+        "type": giftcode_type,
+        "value": value,
+        "max_uses": max_uses,
+        "current_uses": 0,
+        "creator_id": creator_id,
+        "created_at": format_vietnam_time(),
+        "used_by": []
+    }
+    
+    data = load_datakey()
+    if "giftcodes" not in data:
+        data["giftcodes"] = {}
+    data["giftcodes"][code] = giftcode_data
+    save_datakey(data)
+    logger.info(f"Đã tạo giftcode: {code} ({giftcode_type}: {value})")
+    
+    return code
+
+def use_giftcode(user_id, code):
+    data = load_datakey()
+    
+    if "giftcodes" not in data:
+        data["giftcodes"] = {}
+    
+    if code not in data["giftcodes"]:
+        return False, "❌ Giftcode không tồn tại!"
+    
+    giftcode = data["giftcodes"][code]
+    
+    if giftcode["current_uses"] >= giftcode["max_uses"]:
+        return False, "❌ Giftcode đã hết lượt sử dụng!"
+    
+    if user_id in giftcode["used_by"]:
+        return False, "❌ Bạn đã sử dụng giftcode này rồi!"
+    
+    giftcode["current_uses"] += 1
+    giftcode["used_by"].append(user_id)
+    
+    user_str = str(user_id)
+    if user_str not in data["users"]:
+        return False, "❌ User không tồn tại!"
+    
+    if giftcode["type"] == "money":
+        data["users"][user_str]["balance"] = data["users"][user_str].get("balance", 0) + giftcode["value"]
+        save_datakey(data)
+        return True, f"✅ *NHẬN GIFTCODE THÀNH CÔNG!*\n\n🎁 Bạn đã nhận được *{giftcode['value']:,} VND*\n💰 Số dư mới: *{data['users'][user_str]['balance']:,} VND*"
+    
+    elif giftcode["type"] == "days":
+        package_type = f"gift_{giftcode['value']}d"
+        current_time = get_vietnam_time()
+        expires_at = current_time + timedelta(days=giftcode['value'])
+        
+        key_value = ''.join([str(random.randint(0, 9)) for _ in range(5)])
+        key_id = generate_key_id()
+        
+        key_data = {
+            "key_id": key_id,
+            "key_value": key_value,
+            "package_type": package_type,
+            "package_name": f"{giftcode['value']} Ngày (Giftcode)",
+            "price": 0,
+            "created_at": format_vietnam_time(),
+            "expires_at": format_vietnam_time(expires_at),
+            "user_id": user_id,
+            "is_active": False,
+            "activated_at": None
+        }
+        
+        data["keys"][str(key_id)] = key_data
+        save_datakey(data)
+        
+        activate_user_key(user_id, key_value)
+        
+        return True, f"✅ *NHẬN GIFTCODE THÀNH CÔNG!*\n\n🎁 Bạn đã nhận được key *{giftcode['value']} ngày*\n🔑 Key đã được tự động kích hoạt!\n⏰ Hạn sử dụng: {expires_at.strftime('%Y-%m-%d')}"
+    
+    return False, "❌ Loại giftcode không hợp lệ!"
+
+def save_user(user_id, username, first_name, last_name):
+    data = load_datakey()
+    
+    if str(user_id) not in data["users"]:
+        data["users"][str(user_id)] = {
+            "username": username,
+            "first_name": first_name,
+            "last_name": last_name,
+            "created_at": format_vietnam_time(),
+            "balance": 0,
+            "current_key": None,
+            "keys_history": [],
+            "last_deposit_time": None,
+            "last_feedback_time": None,
+            "mute_until": None
+        }
+        save_datakey(data)
+        logger.info(f"Đã lưu user mới: {user_id}")
+
+def get_user_balance(user_id):
+    data = load_datakey()
+    user_str = str(user_id)
+    if user_str in data["users"]:
+        return data["users"][user_str].get("balance", 0)
+    return 0
+
+def update_user_balance(user_id, amount):
+    data = load_datakey()
+    user_str = str(user_id)
+    if user_str in data["users"]:
+        data["users"][user_str]["balance"] = data["users"][user_str].get("balance", 0) + amount
+        save_datakey(data)
+        return True
+    return False
+
+def create_key(package_type, user_id=None):
+    package_info = PAYMENT_CONFIG.get(package_type)
+    if not package_info:
+        return None
+    
+    current_time = get_vietnam_time()
+    if package_type == "buy_forever":
+        expires_at = current_time + timedelta(days=9999)
+    else:
+        expires_at = current_time + timedelta(days=package_info['days'])
+    
+    key_value = ''.join([str(random.randint(0, 9)) for _ in range(5)])
+    
+    key_id = generate_key_id()
+    key_data = {
+        "key_id": key_id,
+        "key_value": key_value,
+        "package_type": package_type,
+        "package_name": package_info["name"],
+        "price": package_info["price"],
+        "created_at": format_vietnam_time(),
+        "expires_at": format_vietnam_time(expires_at),
+        "user_id": user_id,
+        "is_active": False,
+        "activated_at": None
+    }
+    
+    data = load_datakey()
+    data["keys"][str(key_id)] = key_data
+    save_datakey(data)
+    logger.info(f"Đã tạo key mới: {key_value} cho user {user_id}")
+    
+    return key_value, format_vietnam_time(expires_at)
+
+def activate_user_key(user_id, key_value):
+    data = load_datakey()
+    
+    target_key_id = None
+    target_key = None
+    
+    for key_id, key_data in data["keys"].items():
+        if key_data["key_value"] == key_value:
+            target_key_id = key_id
+            target_key = key_data
+            break
+    
+    if not target_key:
+        return False, "Key không tồn tại!"
+    
+    if target_key.get("is_active"):
+        return False, "Key đã được sử dụng!"
+    
+    expires_date_naive = datetime.strptime(target_key["expires_at"], '%Y-%m-%d %H:%M:%S')
+    expires_date = VIETNAM_TZ.localize(expires_date_naive)
+    if expires_date < get_vietnam_time():
+        return False, "Key đã hết hạn!"
+    
+    for key_id_old, key_data_old in data["keys"].items():
+        if key_data_old.get("user_id") == user_id and key_data_old.get("is_active"):
+            key_data_old["is_active"] = False
+    
+    target_key["user_id"] = user_id
+    target_key["is_active"] = True
+    target_key["activated_at"] = format_vietnam_time()
+    
+    user_str = str(user_id)
+    if user_str not in data["users"]:
+        return False, "User không tồn tại!"
+    
+    data["users"][user_str]["current_key"] = target_key_id
+    data["users"][user_str]["keys_history"].append({
+        "key_id": target_key_id,
+        "key_value": key_value,
+        "activated_at": format_vietnam_time(),
+        "expires_at": target_key["expires_at"],
+        "package_type": target_key["package_type"],
+        "price": target_key["price"]
+    })
+    
+    save_datakey(data)
+    logger.info(f"Đã kích hoạt key {key_value} cho user {user_id}")
+    
+    return True, "Key đã được kích hoạt thành công!"
+
+def check_user_key(user_id):
+    data = load_datakey()
+    user_str = str(user_id)
+    
+    if user_str not in data["users"]:
+        return None
+    
+    current_key_id = data["users"][user_str].get("current_key")
+    if not current_key_id:
+        return None
+    
+    key_data = data["keys"].get(str(current_key_id))
+    if not key_data or not key_data.get("is_active"):
+        return None
+    
+    expires_date_naive = datetime.strptime(key_data["expires_at"], '%Y-%m-%d %H:%M:%S')
+    expires_date = VIETNAM_TZ.localize(expires_date_naive)
+    if expires_date < get_vietnam_time():
+        key_data["is_active"] = False
+        save_datakey(data)
+        return None
+    
+    return key_data["key_value"], key_data["expires_at"]
+
+def check_user_key_data(user_id):
+    data = load_datakey()
+    user_str = str(user_id)
+    
+    if user_str not in data["users"]:
+        return None
+    
+    current_key_id = data["users"][user_str].get("current_key")
+    if not current_key_id:
+        return None
+    
+    key_data = data["keys"].get(str(current_key_id))
+    if not key_data or not key_data.get("is_active"):
+        return None
+    
+    expires_date_naive = datetime.strptime(key_data["expires_at"], '%Y-%m-%d %H:%M:%S')
+    expires_date = VIETNAM_TZ.localize(expires_date_naive)
+    if expires_date < get_vietnam_time():
+        key_data["is_active"] = False
+        save_datakey(data)
+        return None
+    
+    return key_data
+
+def create_deposit(user_id, amount):
+    deposit_id = generate_deposit_id()
+    transfer_code = f"TMT_{random.randint(10000, 99999)}"
+    
+    deposit_data = {
+        "deposit_id": deposit_id,
+        "user_id": user_id,
+        "amount": amount,
+        "status": "pending",
+        "transfer_code": transfer_code,
+        "message_id": None,
+        "chat_id": None,
+        "created_at": format_vietnam_time()
+    }
+    
+    data = load_datakey()
+    data["deposits"][str(deposit_id)] = deposit_data
+    save_datakey(data)
+    
+    logger.info(f"Đã tạo deposit mới: #{deposit_id} với mã {transfer_code} cho user {user_id}")
+    return deposit_id, transfer_code
+
+def get_pending_deposits():
+    data = load_datakey()
+    pending_deposits = []
+    
+    for deposit_id, deposit_data in data["deposits"].items():
+        if deposit_data["status"] == "waiting_admin_check":
+            user_id = deposit_data["user_id"]
+            user_data = data["users"].get(str(user_id), {})
+            pending_deposits.append((
+                deposit_data["deposit_id"],
+                user_id,
+                deposit_data["amount"],
+                deposit_data["created_at"],
+                user_data.get("first_name", "Unknown"),
+                user_data.get("username", "No username"),
+                deposit_data.get("transfer_code", f"TMT_{deposit_data['deposit_id']}")
+            ))
+    
+    return pending_deposits
+
+def update_deposit_status(deposit_id, status):
+    data = load_datakey()
+    deposit_str = str(deposit_id)
+    
+    if deposit_str in data["deposits"]:
+        data["deposits"][deposit_str]["status"] = status
+        data["deposits"][deposit_str]["processed_at"] = format_vietnam_time()
+        save_datakey(data)
+        return True
+    return False
+
+def get_user_deposits(user_id):
+    data = load_datakey()
+    user_deposits = []
+    
+    for deposit_id, deposit_data in data["deposits"].items():
+        if deposit_data["user_id"] == user_id and deposit_data["status"] == "approved":
+            user_deposits.append({
+                "deposit_id": deposit_data["deposit_id"],
+                "amount": deposit_data["amount"],
+                "created_at": deposit_data["created_at"],
+                "status": deposit_data["status"]
+            })
+    
+    return sorted(user_deposits, key=lambda x: x["created_at"], reverse=True)
+
+def get_main_menu_keyboard(user_id):
+    key_info = check_user_key(user_id)
+    
+    if user_id == ADMIN_ID:
+        keyboard = [
+            ["🚀 Chạy Tool", "🔑 Sử Dụng Key"],
+            ["💰 Mua Key", "📁 Quản Lí Key"],
+            ["💳 Nạp Tiền", "💵 Số Dư"],
+            ["🎁 Giftcode", "🎫 Tạo Giftcode"],
+            ["📜 Lịch Sử Nạp", "✅ Duyệt Nạp"],
+            ["👨‍💻 Liên Hệ Admin"]
+        ]
+    else:
+        if key_info:
+            keyboard = [
+                ["🚀 Chạy Tool", "📁 Quản Lí Key"],
+                ["💰 Mua Key", "💳 Nạp Tiền"],
+                ["💵 Số Dư", "📜 Lịch Sử Nạp"],
+                ["🎁 Giftcode", "📝 Gửi Feedback"],
+                ["👨‍💻 Liên Hệ Admin"]
+            ]
+        else:
+            keyboard = [
+                ["🚀 Chạy Tool", "🔑 Sử Dụng Key"],
+                ["💰 Mua Key", "💳 Nạp Tiền"],
+                ["💵 Số Dư", "📜 Lịch Sử Nạp"],
+                ["🎁 Giftcode", "👨‍💻 Liên Hệ Admin"]
+            ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def get_game_selection_keyboard():
+    keyboard = [
+        ["🎮 SUNWIN", "🎮 HITCLUB"],
+        ["🎮 B52", "🎮 LUCK8", "🎮 LC97"],
+        ["⬅️ Quay lại"]
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def get_sunwin_tools_keyboard():
+    keyboard = [
+        ["🎯 Sunwin Tài Xỉu", "🎯 Sunwin Sicbo"],
+        ["⬅️ Quay lại Game", "🏠 Menu chính"]
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def get_hitclub_tools_keyboard():
+    keyboard = [
+        ["🎯 Hitclub MD5", "🎯 Hitclub Sicbo"],
+        ["⬅️ Quay lại Game", "🏠 Menu chính"]
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def get_b52_tools_keyboard():
+    keyboard = [
+        ["🎯 B52 MD5", "🎯 B52 Sicbo", "🎯 B52 Tài Xỉu"],
+        ["⬅️ Quay lại Game", "🏠 Menu chính"]
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def get_luck8_tools_keyboard():
+    keyboard = [
+        ["🎯 Luck8 MD5"],
+        ["⬅️ Quay lại Game", "🏠 Menu chính"]
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def get_lc97_tools_keyboard():
+    keyboard = [
+        ["🎯 LC97 MD5"],
+        ["⬅️ Quay lại Game", "🏠 Menu chính"]
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def get_tool_control_keyboard():
+    keyboard = [
+        ["🏠 Menu chính"]
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def get_refresh_prediction_inline(tool_type):
+    keyboard = [
+        [InlineKeyboardButton("🔄 Gửi Phiên Mới", callback_data=f"predict_{tool_type}")],
+        [InlineKeyboardButton("⬅️ Quay lại", callback_data="back_to_game_selection")]
+    ]
+    return InlineKeyboardMarkup(keyboard)
+
+def check_user_cooldown(user_id):
+    current_time = get_vietnam_time()
+    if user_id in user_cooldowns:
+        last_request_time = user_cooldowns[user_id]
+        time_diff = (current_time - last_request_time).total_seconds()
+        if time_diff < 10:
+            remaining = 10 - time_diff
+            return False, remaining
+    return True, 0
+
+def update_user_cooldown(user_id):
+    user_cooldowns[user_id] = get_vietnam_time()
+
+def get_back_keyboard():
+    keyboard = [["⬅️ Quay lại"]]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def get_buy_key_options_inline():
+    keyboard = [
+        [
+            InlineKeyboardButton("1 Ngày - 40,000 VND", callback_data="buy_1d"),
+            InlineKeyboardButton("3 Ngày - 60,000 VND", callback_data="buy_3d")
+        ],
+        [
+            InlineKeyboardButton("7 Ngày - 80,000 VND", callback_data="buy_7d"),
+            InlineKeyboardButton("1 Tháng - 100,000 VND", callback_data="buy_30d")
+        ],
+        [
+            InlineKeyboardButton("Vĩnh Viễn - 120,000 VND", callback_data="buy_forever")
+        ],
+        [
+            InlineKeyboardButton("⬅️ Quay lại", callback_data="main_menu")
+        ]
+    ]
+    return InlineKeyboardMarkup(keyboard)
+
+def get_approve_deposit_keyboard(deposit_id):
+    keyboard = [
+        [
+            InlineKeyboardButton("✅ Duyệt", callback_data=f"approve_deposit_{deposit_id}"),
+            InlineKeyboardButton("❌ Huỷ", callback_data=f"reject_deposit_{deposit_id}")
+        ]
+    ]
+    return InlineKeyboardMarkup(keyboard)
+
+async def generate_vietqr(amount, content):
+    url = f"https://img.vietqr.io/image/{BANK_INFO['bank_code']}-{BANK_INFO['account_number']}-compact2.png?amount={amount}&addInfo={content}&accountName={BANK_INFO['account_name']}"
+    return url
+
+def parse_sunwin_tx_response(data):
+    try:
+        previous_session = data.get("Phien")
+        dice1 = data.get("Xuc_xac1")
+        dice2 = data.get("Xuc_xac2")
+        dice3 = data.get("Xuc_xac3")
+        total = data.get("Tong")
+        current_session = data.get("Phien_du_doan")
+        prediction = data.get("Du_doan")
+
+        return {
+            'game': 'SUNWIN',
+            'game_type': 'TX',
+            'previous_session': previous_session,
+            'dice1': dice1,
+            'dice2': dice2,
+            'dice3': dice3,
+            'total': total,
+            'current_session': current_session,
+            'prediction': prediction,
+        }
+    except Exception as e:
+        logger.error(f"Lỗi phân tích Sunwin TX JSON: {e}")
+        return None
+
+def parse_sicbo_response(data, game_name):
+    try:
+        previous_session = data.get("Phien")
+        dice1 = data.get("Xuc_xac_1")
+        dice2 = data.get("Xuc_xac_2")
+        dice3 = data.get("Xuc_xac_3")
+        total = data.get("Tong")
+        result = data.get("Ket_qua", "")
+        current_session = data.get("phien_hien_tai")
+        prediction = data.get("du_doan")
+        prediction_vi = data.get("dudoan_vi", "")
+
+        return {
+            'game': game_name,
+            'game_type': 'SICBO',
+            'previous_session': previous_session,
+            'dice1': dice1,
+            'dice2': dice2,
+            'dice3': dice3,
+            'total': total,
+            'result': result,
+            'current_session': current_session,
+            'prediction': prediction,
+            'prediction_vi': prediction_vi,
+        }
+    except Exception as e:
+        logger.error(f"Lỗi phân tích {game_name} SICBO JSON: {e}")
+        return None
+
+def parse_b52_md5_response(data):
+    try:
+        previous_session = data.get("Phien")
+        dice1 = data.get("Xuc_xac_1")
+        dice2 = data.get("Xuc_xac_2")
+        dice3 = data.get("Xuc_xac_3")
+        total = data.get("Tong")
+        result = data.get("Ket_qua")
+        current_session = data.get("phien_hien_tai")
+        prediction = data.get("du_doan")
+
+        return {
+            'game': 'B52',
+            'game_type': 'MD5',
+            'previous_session': previous_session,
+            'dice1': dice1,
+            'dice2': dice2,
+            'dice3': dice3,
+            'total': total,
+            'result': result,
+            'current_session': current_session,
+            'prediction': prediction,
+        }
+    except Exception as e:
+        logger.error(f"Lỗi phân tích B52 MD5 JSON: {e}")
+        return None
+
+def parse_hitclub_md5_response(data):
+    try:
+        previous_session = data.get("phien_truoc")
+        result = data.get("ket_qua")
+        current_session = data.get("phien_ke_tiep")
+        prediction = data.get("du_doan")
+
+        return {
+            'game': 'HITCLUB',
+            'game_type': 'MD5',
+            'previous_session': previous_session,
+            'result': result,
+            'current_session': current_session,
+            'prediction': prediction,
+        }
+    except Exception as e:
+        logger.error(f"Lỗi phân tích Hitclub MD5 JSON: {e}")
+        return None
+
+def parse_luckywin_md5_response(data):
+    try:
+        current_session = data.get("Phien_hien_tai", "")
+        dice_array = data.get("Xuc_xac", [])
+        total = data.get("Tong_diem")
+        result = data.get("Ket_qua", "")
+        prediction_session = data.get("Phien_du_doan")
+        prediction = data.get("Du_doan")
+
+        return {
+            'game': 'LUCKYWIN',
+            'game_type': 'MD5',
+            'current_session': current_session,
+            'dice_array': dice_array,
+            'total': total,
+            'result': result,
+            'prediction_session': prediction_session,
+            'prediction': prediction,
+        }
+    except Exception as e:
+        logger.error(f"Lỗi phân tích LuckyWin MD5 JSON: {e}")
+        return None
+
+def parse_lc79_md5_response(data):
+    try:
+        previous_session = data.get("phien_truoc")
+        dice_array = data.get("xuc_xac", [])
+        total = data.get("tong_xuc_xac")
+        result = data.get("ket_qua_truoc", "")
+        current_session = data.get("phien_sau")
+        prediction = data.get("du_doan")
+
+        return {
+            'game': 'LC79',
+            'game_type': 'MD5',
+            'previous_session': previous_session,
+            'dice_array': dice_array,
+            'total': total,
+            'result': result,
+            'current_session': current_session,
+            'prediction': prediction,
+        }
+    except Exception as e:
+        logger.error(f"Lỗi phân tích LC79 MD5 JSON: {e}")
+        return None
+
+async def fetch_api_data(api_url, tool_type):
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.get(api_url)
+            response.raise_for_status()
+            data = response.json()
+            
+            if tool_type == "sun_tx":
+                return parse_sunwin_tx_response(data)
+            
+            elif tool_type in ["sun_sb", "hit_sb", "b52_sb"]:
+                game_map = {
+                    "sun_sb": "SUNWIN",
+                    "hit_sb": "HITCLUB",
+                    "b52_sb": "B52",
+                }
+                return parse_sicbo_response(data, game_map[tool_type])
+            
+            elif tool_type == "hit_md5":
+                return parse_hitclub_md5_response(data)
+            
+            elif tool_type in ["b52_md5", "b52_tx"]:
+                return parse_b52_md5_response(data)
+            
+            elif tool_type in ["luckywin_md5", "luck8_md5"]:
+                return parse_luckywin_md5_response(data)
+            
+            elif tool_type in ["lc79_md5", "lc97_md5"]:
+                return parse_lc79_md5_response(data)
+            
+            else:
+                logger.error(f"Tool type không hợp lệ: {tool_type}")
+                return None
+                
+    except Exception as e:
+        logger.error(f"Lỗi khi fetch API {api_url}: {e}")
+        return None
+
+def format_prediction_message(prediction_data):
+    if not prediction_data:
+        return "❌ Không thể lấy dữ liệu từ API. Vui lòng thử lại sau."
+    
+    game = prediction_data.get('game', 'UNKNOWN')
+    game_type = prediction_data.get('game_type', '')
+    
+    if game_type == 'SICBO':
+        dice_str = f"{prediction_data.get('dice1', 'N/A')}-{prediction_data.get('dice2', 'N/A')}-{prediction_data.get('dice3', 'N/A')}"
+        prediction_vi = prediction_data.get('prediction_vi', '')
+        vi_line = f"\n**Vị:** {prediction_vi}" if prediction_vi else ""
+        
+        message = (
+            f"🎲 **------ DỰ ĐOÁN {game}-SICBO PHIÊN HIỆN TẠI ------**\n\n"
+            f"**=== KẾT QUẢ PHIÊN TRƯỚC ===**\n"
+            f"**Phiên:** {prediction_data.get('previous_session', 'N/A')}\n"
+            f"**Xúc Xắc:** {dice_str}\n"
+            f"**Tổng:** {prediction_data.get('total', 'N/A')}\n"
+            f"**Kết Quả:** {prediction_data.get('result', 'N/A')}\n\n"
+            f"**=== DỰ ĐOÁN PHIÊN HIỆN TẠI ===**\n"
+            f"**Phiên:** {prediction_data.get('current_session', 'N/A')}\n"
+            f"**Dự Đoán:** {prediction_data.get('prediction', 'N/A')}{vi_line}\n\n"
+            f"**NHỚ GỬI FEEDBACK CHO ADMIN**"
+        )
+    
+    elif game_type == 'TX':
+        dice_str = f"{prediction_data.get('dice1', 'N/A')}-{prediction_data.get('dice2', 'N/A')}-{prediction_data.get('dice3', 'N/A')}"
+        
+        message = (
+            f"🎲 **------ DỰ ĐOÁN {game} PHIÊN HIỆN TẠI ------**\n\n"
+            f"**=== KẾT QUẢ PHIÊN TRƯỚC ===**\n"
+            f"**Phiên:** {prediction_data.get('previous_session', 'N/A')}\n"
+            f"**Xúc Xắc:** {dice_str}\n"
+            f"**Tổng:** {prediction_data.get('total', 'N/A')}\n\n"
+            f"**=== DỰ ĐOÁN PHIÊN HIỆN TẠI ===**\n"
+            f"**Phiên:** {prediction_data.get('current_session', 'N/A')}\n"
+            f"**Dự Đoán:** {prediction_data.get('prediction', 'N/A')}\n\n"
+            f"**NHỚ GỬI FEEDBACK CHO ADMIN**"
+        )
+    
+    elif game_type == 'MD5':
+        if game == 'HITCLUB':
+            message = (
+                f"🎲 **------ DỰ ĐOÁN {game} MD5 PHIÊN HIỆN TẠI ------**\n\n"
+                f"**=== KẾT QUẢ PHIÊN TRƯỚC ===**\n"
+                f"**Phiên:** {prediction_data.get('previous_session', 'N/A')}\n"
+                f"**Kết Quả:** {prediction_data.get('result', 'N/A')}\n\n"
+                f"**=== DỰ ĐOÁN PHIÊN HIỆN TẠI ===**\n"
+                f"**Phiên:** {prediction_data.get('current_session', 'N/A')}\n"
+                f"**Dự Đoán:** {prediction_data.get('prediction', 'N/A')}\n\n"
+                f"**NHỚ GỬI FEEDBACK CHO ADMIN**"
+            )
+        elif game == 'B52':
+            dice_str = f"{prediction_data.get('dice1', 'N/A')}-{prediction_data.get('dice2', 'N/A')}-{prediction_data.get('dice3', 'N/A')}"
+            message = (
+                f"🎲 **------ DỰ ĐOÁN {game} MD5 PHIÊN HIỆN TẠI ------**\n\n"
+                f"**=== KẾT QUẢ PHIÊN TRƯỚC ===**\n"
+                f"**Phiên:** {prediction_data.get('previous_session', 'N/A')}\n"
+                f"**Xúc Xắc:** {dice_str}\n"
+                f"**Tổng:** {prediction_data.get('total', 'N/A')}\n"
+                f"**Kết Quả:** {prediction_data.get('result', 'N/A')}\n\n"
+                f"**=== DỰ ĐOÁN PHIÊN HIỆN TẠI ===**\n"
+                f"**Phiên:** {prediction_data.get('current_session', 'N/A')}\n"
+                f"**Dự Đoán:** {prediction_data.get('prediction', 'N/A')}\n\n"
+                f"**NHỚ GỬI FEEDBACK CHO ADMIN**"
+            )
+        elif game == 'LUCKYWIN':
+            dice_array = prediction_data.get('dice_array', [])
+            dice_str = '-'.join(map(str, dice_array)) if dice_array else 'N/A'
+            message = (
+                f"🎲 **------ DỰ ĐOÁN {game} MD5 (THẦN TÀI) PHIÊN HIỆN TẠI ------**\n\n"
+                f"**=== KẾT QUẢ PHIÊN HIỆN TẠI ===**\n"
+                f"**Phiên:** {prediction_data.get('current_session', 'N/A')}\n"
+                f"**Xúc Xắc:** {dice_str}\n"
+                f"**Tổng Điểm:** {prediction_data.get('total', 'N/A')}\n"
+                f"**Kết Quả:** {prediction_data.get('result', 'N/A')}\n\n"
+                f"**=== DỰ ĐOÁN PHIÊN TIẾP THEO ===**\n"
+                f"**Phiên:** {prediction_data.get('prediction_session', 'N/A')}\n"
+                f"**Dự Đoán:** {prediction_data.get('prediction', 'N/A')}\n\n"
+                f"**NHỚ GỬI FEEDBACK CHO ADMIN**"
+            )
+        elif game == 'LC79':
+            dice_array = prediction_data.get('dice_array', [])
+            dice_str = '-'.join(map(str, dice_array)) if dice_array else 'N/A'
+            message = (
+                f"🎲 **------ DỰ ĐOÁN {game} MD5 PHIÊN HIỆN TẠI ------**\n\n"
+                f"**=== KẾT QUẢ PHIÊN TRƯỚC ===**\n"
+                f"**Phiên:** {prediction_data.get('previous_session', 'N/A')}\n"
+                f"**Xúc Xắc:** {dice_str}\n"
+                f"**Tổng:** {prediction_data.get('total', 'N/A')}\n"
+                f"**Kết Quả:** {prediction_data.get('result', 'N/A')}\n\n"
+                f"**=== DỰ ĐOÁN PHIÊN SAU ===**\n"
+                f"**Phiên:** {prediction_data.get('current_session', 'N/A')}\n"
+                f"**Dự Đoán:** {prediction_data.get('prediction', 'N/A')}\n\n"
+                f"**NHỚ GỬI FEEDBACK CHO ADMIN**"
+            )
+        else:
+            message = f"❌ Game {game} MD5 chưa được hỗ trợ"
+    
+    else:
+        message = "❌ Loại game không xác định"
+    
+    return message
+
+async def send_prediction(context, chat_id, api_url, tool_type, display_name):
+    try:
+        prediction_data = await fetch_api_data(api_url, tool_type)
+        message_text = format_prediction_message(prediction_data)
+        
+        sent_message = await context.bot.send_message(
+            chat_id=chat_id,
+            text=message_text,
+            parse_mode="Markdown",
+            reply_markup=get_refresh_prediction_inline(tool_type)
+        )
+        
+        return sent_message.message_id
+    except Exception as e:
+        logger.error(f"Lỗi khi gửi dự đoán: {e}")
+        await context.bot.send_message(
+            chat_id=chat_id,
+            text=f"❌ Lỗi khi lấy dữ liệu từ API. Vui lòng thử lại sau."
+        )
+        return None
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user = update.effective_user
+    user_id = user.id
+    
+    save_user(user_id, user.username, user.first_name, user.last_name)
+    
+    key_info = check_user_key(user_id)
+    balance = get_user_balance(user_id)
+    
+    if key_info:
+        key_value, expires_at = key_info
+        welcome_message = (
+            f"👋 *Chào mừng trở lại {user.first_name}!*\n\n"
+            f"🆔 *ID:* `{user_id}`\n"
+            f"🔑 *Trạng thái Key:* ✅ Đang Hoạt Động\n"
+            f"⏰ *Hạn sử dụng:* {expires_at.split(' ')[0]}\n"
+            f"💵 *Số dư:* {balance:,} VND\n\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"📢 *THÔNG BÁO:*\n"
+            f"🎮 *BOT CÓ THỂ SỬ DỤNG GAME:*\n"
+            f"   • *SUNWIN* (Thường & Sicbo)\n"
+            f"   • *HITCLUB* (MD5 & Sicbo)\n"
+            f"   • *B52* (MD5, Sicbo & Tài Xỉu)\n"
+            f"   • *LUCK8* (MD5)\n"
+            f"   • *LC97* (MD5)\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n\n"
+            f"_Chọn một tùy chọn từ menu bên dưới để bắt đầu:_"
+        )
+    else:
+        welcome_message = (
+            f"👋 *Chào mừng {user.first_name}!*\n\n"
+            f"🆔 *ID:* `{user_id}`\n"
+            f"🔐 *Trạng thái Key:* ❌ Chưa Kích Hoạt\n"
+            f"💵 *Số dư:* {balance:,} VND\n\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"📢 *THÔNG BÁO:*\n"
+            f"🎮 *BOT CÓ THỂ SỬ DỤNG GAME:*\n"
+            f"   • *SUNWIN* (Thường & Sicbo)\n"
+            f"   • *HITCLUB* (MD5 & Sicbo)\n"
+            f"   • *B52* (MD5, Sicbo & Tài Xỉu)\n"
+            f"   • *LUCK8* (MD5)\n"
+            f"   • *LC97* (MD5)\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n\n"
+            f"_Để sử dụng bot, vui lòng:_\n"
+            f"1️⃣ Nạp tiền (💳 Nạp Tiền)\n"
+            f"2️⃣ Mua key mới (💰 Mua Key)\n"
+            f"3️⃣ Sử dụng key (🔑 Sử Dụng Key)\n\n"
+            f"_Chọn tùy chọn từ menu bên dưới:_"
+        )
+    
+    await update.message.reply_text(
+        text=welcome_message,
+        reply_markup=get_main_menu_keyboard(user_id),
+        parse_mode="Markdown"
+    )
+
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not update.message or not update.message.text:
+        return
+    
+    user_message = update.message.text
+    user_id = update.effective_user.id
+    
+    mute_check = check_user_muted(user_id)
+    if mute_check and mute_check != False:
+        is_muted, mute_time = mute_check
+        if is_muted:
+            await update.message.reply_text(
+                text=f"🔇 **BẠN ĐANG BỊ MUTE**\n\n"
+                     f"👤 User ID: `{user_id}`\n"
+                     f"🔚 Hết hạn lúc: {format_vietnam_time(mute_time)}\n\n"
+                     f"Bạn không thể sử dụng bot trong thời gian này.",
+                parse_mode="Markdown"
+            )
+            return
+    
+    if user_message == "🏠 Menu chính" or user_message == "⬅️ Quay lại":
+        context.user_data.clear()
+        await start(update, context)
+        
+    elif user_message == "🚀 Chạy Tool":
+        key_info = check_user_key(user_id)
+        if not key_info:
+            await update.message.reply_text(
+                text="🔐 **TÀI KHOẢN CHƯA CÓ KEY ACTIVE**\n\nVui lòng mua key hoặc nhập key để tiếp tục.",
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+            return
+            
+        await update.message.reply_text(
+            text="🎮 Chọn cổng game bạn muốn chạy tool:",
+            reply_markup=get_game_selection_keyboard()
+        )
+
+    elif user_message == "🔑 Sử Dụng Key":
+        key_info = check_user_key(user_id)
+        if key_info:
+            await update.message.reply_text(
+                text="✅ **TÀI KHOẢN ĐÃ SỬ DỤNG KEY**\n\nKey của bạn đang hoạt động. Vui lòng chọn **'📁 Quản Lí Key'** để xem chi tiết.",
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+        else:
+            await update.message.reply_text(
+                text="🔑 Vui lòng nhập key của bạn:\n\n(Gửi key dưới dạng tin nhắn văn bản)\n\nHoặc sử dụng lệnh: /key [mã key của bạn]",
+                reply_markup=get_back_keyboard()
+            )
+            context.user_data['waiting_for_key'] = True
+
+    elif user_message == "📁 Quản Lí Key":
+        key_data = check_user_key_data(user_id)
+        if not key_data:
+            await update.message.reply_text(
+                text="❌ **BẠN CHƯA CÓ KEY ACTIVE**\n\nVui lòng mua key hoặc sử dụng nút **'🔑 Sử Dụng Key'** để nhập key.",
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+        else:
+            user_data = load_datakey()["users"].get(str(user_id), {})
+            
+            message_text = (
+                "🔑 **KEY TÀI KHOẢN CỦA BẠN**\n\n"
+                f"👤 **ID User:** `{key_data.get('user_id')}`\n"
+                f"🆔 **Name User:** `{user_data.get('first_name') or user_data.get('username') or 'N/A'}`\n"
+                f"🔑 **Key Value:** `{key_data.get('key_value')}`\n"
+                f"🎁 **Gói Key:** `{key_data.get('package_name')}`\n"
+                f"💰 **Giá:** `{key_data.get('price'):,} VND`\n"
+                f"📅 **Ngày Mua:** `{key_data.get('created_at').split(' ')[0]}`\n"
+                f"⏳ **Ngày Hết Hạn:** `{key_data.get('expires_at').split(' ')[0]}`\n\n"
+                "✅ Key của bạn đang **HOẠT ĐỘNG**!"
+            )
+            await update.message.reply_text(
+                text=message_text,
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+
+    elif user_message == "💰 Mua Key":
+        await update.message.reply_text(
+            text="🎯 **CHỌN GÓI KEY PHÙ HỢP**\n\nDưới đây là các gói key available:",
+            reply_markup=get_buy_key_options_inline(),
+            parse_mode="Markdown"
+        )
+
+    elif user_message == "💳 Nạp Tiền":
+        data = load_datakey()
+        user_str = str(user_id)
+        last_deposit_time = data["users"].get(user_str, {}).get("last_deposit_time")
+        
+        if last_deposit_time:
+            last_time = parse_vietnam_time(last_deposit_time)
+            current_time = get_vietnam_time()
+            time_diff = (current_time - last_time).total_seconds()
+            
+            if time_diff < 300:
+                remaining_seconds = int(300 - time_diff)
+                remaining_minutes = remaining_seconds // 60
+                remaining_secs = remaining_seconds % 60
+                await update.message.reply_text(
+                    text=f"⏳ **VUI LÒNG ĐỢI**\n\n"
+                         f"👤 ID người dùng: `{user_id}`\n"
+                         f"Bạn cần đợi **{remaining_minutes} phút {remaining_secs} giây** nữa để có thể nạp tiền tiếp theo.\n\n"
+                         f"(Tránh spam hệ thống)",
+                    reply_markup=get_main_menu_keyboard(user_id),
+                    parse_mode="Markdown"
+                )
+                return
+        
+        await update.message.reply_text(
+            text=f"💳 **NẠP TIỀN VÀO TÀI KHOẢN**\n\n👤 ID người dùng: `{user_id}`\n\nVui lòng nhập số tiền bạn muốn nạp (VND):\n\n(Ví dụ: 100000)",
+            reply_markup=get_back_keyboard(),
+            parse_mode="Markdown"
+        )
+        context.user_data['waiting_for_deposit_amount'] = True
+
+    elif user_message == "💵 Số Dư":
+        balance = get_user_balance(user_id)
+        await update.message.reply_text(
+            text=f"💵 **SỐ DƯ TÀI KHOẢN**\n\n👤 ID người dùng: `{user_id}`\n💰 Số dư hiện tại: **{balance:,} VND**",
+            reply_markup=get_main_menu_keyboard(user_id),
+            parse_mode="Markdown"
+        )
+
+    elif user_message == "📜 Lịch Sử Nạp":
+        deposits = get_user_deposits(user_id)
+        if not deposits:
+            await update.message.reply_text(
+                text=f"📜 **LỊCH SỬ NẠP TIỀN**\n\n👤 ID người dùng: `{user_id}`\n\nBạn chưa có giao dịch nạp tiền nào.",
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+        else:
+            message_text = f"📜 **LỊCH SỬ NẠP TIỀN**\n\n👤 ID người dùng: `{user_id}`\n\n"
+            for dep in deposits[:10]:
+                message_text += (
+                    f"🆔 Mã GD: #{dep['deposit_id']}\n"
+                    f"💰 Số tiền: {dep['amount']:,} VND\n"
+                    f"📅 Ngày nạp: {dep['created_at']}\n"
+                    f"✅ Trạng thái: Đã duyệt\n\n"
+                )
+            
+            await update.message.reply_text(
+                text=message_text,
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+
+    elif user_message == "✅ Duyệt Nạp" and user_id == ADMIN_ID:
+        await show_pending_deposits(update, context)
+
+    elif user_message == "👨‍💻 Liên Hệ Admin":
+        await update.message.reply_text(
+            text=f"📞 *LIÊN HỆ ADMIN*\n\n"
+                 f"Để được hỗ trợ, vui lòng liên hệ:\n"
+                 f"👤 Admin: https://t.me/chataoneha\n"
+                 f"💬 Chat trực tiếp với admin",
+            parse_mode="Markdown",
+            reply_markup=get_main_menu_keyboard(user_id)
+        )
+
+    elif user_message == "🎁 Giftcode":
+        await update.message.reply_text(
+            text=f"🎁 *NHẬP MÃ GIFTCODE*\n\n"
+                 f"👤 ID người dùng: `{user_id}`\n\n"
+                 f"Vui lòng nhập mã giftcode của bạn:\n"
+                 f"_(Mã giftcode gồm 5 chữ số)_\n\n"
+                 f"💡 Giftcode có thể nhận được:\n"
+                 f"   • Tiền nạp vào tài khoản\n"
+                 f"   • Thời gian key sử dụng bot",
+            reply_markup=get_back_keyboard(),
+            parse_mode="Markdown"
+        )
+        context.user_data['waiting_for_giftcode'] = True
+
+    elif user_message == "📝 Gửi Feedback":
+        key_info = check_user_key(user_id)
+        if not key_info:
+            await update.message.reply_text(
+                text="❌ *KHÔNG THỂ GỬI FEEDBACK*\n\n"
+                     "Bạn cần kích hoạt key để sử dụng tính năng này.\n"
+                     "Vui lòng mua và kích hoạt key trước!",
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+            return
+        
+        data = load_datakey()
+        user_data = data["users"].get(str(user_id), {})
+        last_feedback_time = user_data.get("last_feedback_time")
+        
+        if last_feedback_time:
+            last_feedback_dt = parse_vietnam_time(last_feedback_time)
+            current_time = get_vietnam_time()
+            time_diff = (current_time - last_feedback_dt).total_seconds() / 60
+            
+            if time_diff < 10:
+                remaining_minutes = int(10 - time_diff)
+                await update.message.reply_text(
+                    text=f"⏱️ *VUI LÒNG CHỜ*\n\n"
+                         f"Bạn đã gửi feedback gần đây.\n"
+                         f"Vui lòng chờ *{remaining_minutes} phút* nữa để gửi tiếp.",
+                    reply_markup=get_main_menu_keyboard(user_id),
+                    parse_mode="Markdown"
+                )
+                return
+        
+        await update.message.reply_text(
+            text="📝 *GỬI FEEDBACK*\n\n"
+                 "Vui lòng gửi ảnh feedback của bạn về trải nghiệm sử dụng tool.\n\n"
+                 "📸 Gửi 1 ảnh duy nhất cho mỗi lần feedback.",
+            reply_markup=get_back_keyboard(),
+            parse_mode="Markdown"
+        )
+        context.user_data['waiting_for_feedback'] = True
+
+    elif user_message == "🎫 Tạo Giftcode" and user_id == ADMIN_ID:
+        keyboard = [
+            [InlineKeyboardButton("💰 Giftcode Tiền", callback_data="create_giftcode_money")],
+            [InlineKeyboardButton("⏰ Giftcode Thời Gian", callback_data="create_giftcode_days")],
+            [InlineKeyboardButton("⬅️ Quay lại", callback_data="main_menu")]
+        ]
+        await update.message.reply_text(
+            text=f"🎫 *TẠO GIFTCODE MỚI*\n\n"
+                 f"Chọn loại giftcode bạn muốn tạo:\n\n"
+                 f"💰 *Giftcode Tiền:* Tặng tiền vào tài khoản\n"
+                 f"⏰ *Giftcode Thời Gian:* Tặng key theo số ngày",
+            reply_markup=InlineKeyboardMarkup(keyboard),
+            parse_mode="Markdown"
+        )
+
+    elif user_message == "🛑 Dừng Tool":
+        await stop_tool(update, context)
+
+    elif user_message == "📊 Xem Log":
+        await show_log(update, context)
+
+    elif context.user_data.get('waiting_for_key'):
+        key = user_message.strip()
+        context.user_data['waiting_for_key'] = False
+        
+        success, message = activate_user_key(user_id, key)
+        
+        if success:
+            await update.message.reply_text(
+                text="✅ **KÍCH HOẠT KEY THÀNH CÔNG**\n\nKey đã được kích hoạt! Bạn có thể sử dụng tất cả tính năng của bot.",
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+        else:
+            await update.message.reply_text(
+                text=f"❌ **KÍCH HOẠT KEY THẤT BẠI**\n\n{message}\n\nVui lòng kiểm tra lại key hoặc liên hệ admin.",
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+
+    elif context.user_data.get('waiting_for_deposit_amount'):
+        try:
+            amount = int(user_message.strip())
+            if amount < 10000:
+                await update.message.reply_text(
+                    text="❌ Số tiền tối thiểu là 10,000 VND. Vui lòng nhập lại:",
+                    reply_markup=get_back_keyboard()
+                )
+                return
+            
+            context.user_data['waiting_for_deposit_amount'] = False
+            
+            deposit_id, transfer_code = create_deposit(user_id, amount)
+            
+            qr_url = await generate_vietqr(amount, transfer_code)
+            
+            message_text = (
+                f"💳 **THÔNG TIN CHUYỂN KHOẢN**\n\n"
+                f"✅ **Số Tiền:** **{amount:,} VND**\n"
+                f"🏦 **Ngân hàng:** {BANK_INFO['bank_name']}\n"
+                f"💳 **Số Tài Khoản:** `{BANK_INFO['account_number']}`\n"
+                f"👤 **Chủ Tài Khoản:** {BANK_INFO['account_name']}\n\n"
+                f"📝 **Nội Dung Chuyển Khoản (BẮT BUỘC):** `{transfer_code}`\n\n"
+                f"Quét mã QR bên dưới để chuyển khoản tự động hoặc chuyển thủ công.\n"
+                f"Sau khi chuyển khoản, vui lòng nhấn **'Đã Chuyển Khoản'** để gửi bill."
+            )
+            
+            keyboard = [
+                [InlineKeyboardButton("✅ Đã Chuyển Khoản", callback_data=f"paid_deposit_{deposit_id}")],
+                [InlineKeyboardButton("❌ Huỷ", callback_data=f"cancel_deposit_{deposit_id}")]
+            ]
+            
+            sent_message = await update.message.reply_photo(
+                photo=qr_url,
+                caption=message_text,
+                reply_markup=InlineKeyboardMarkup(keyboard),
+                parse_mode="Markdown"
+            )
+            
+            data = load_datakey()
+            data["deposits"][str(deposit_id)]["message_id"] = sent_message.message_id
+            data["deposits"][str(deposit_id)]["chat_id"] = sent_message.chat_id
+            data["users"][str(user_id)]["last_deposit_time"] = format_vietnam_time()
+            save_datakey(data)
+            
+        except ValueError:
+            await update.message.reply_text(
+                text="❌ Số tiền không hợp lệ. Vui lòng nhập lại số tiền (VD: 100000):",
+                reply_markup=get_back_keyboard()
+            )
+
+    elif user_message in ["🎮 SUNWIN", "🎮 HITCLUB", "🎮 B52", "🎮 LUCK8", "🎮 LC97"]:
+        await handle_game_selection(update, context, user_message)
+
+    elif user_message.startswith("🎯 "):
+        await handle_tool_selection(update, context, user_message)
+
+    elif user_message == "⬅️ Quay lại Game":
+        await update.message.reply_text(
+            text="Chọn cổng game:",
+            reply_markup=get_game_selection_keyboard()
+        )
+
+    elif context.user_data.get('waiting_for_giftcode'):
+        code = user_message.strip()
+        context.user_data['waiting_for_giftcode'] = False
+        
+        success, message = use_giftcode(user_id, code)
+        
+        await update.message.reply_text(
+            text=message,
+            reply_markup=get_main_menu_keyboard(user_id),
+            parse_mode="Markdown"
+        )
+
+    elif context.user_data.get('waiting_for_giftcode_money_amount'):
+        try:
+            amount = int(user_message.strip())
+            if amount <= 0:
+                await update.message.reply_text(
+                    text="❌ Số tiền phải lớn hơn 0. Vui lòng nhập lại:",
+                    reply_markup=get_back_keyboard()
+                )
+                return
+            
+            context.user_data['giftcode_money_amount'] = amount
+            context.user_data['waiting_for_giftcode_money_amount'] = False
+            
+            await update.message.reply_text(
+                text=f"💰 *TẠO GIFTCODE TIỀN*\n\n"
+                     f"Số tiền: *{amount:,} VND*\n\n"
+                     f"Vui lòng nhập số lần sử dụng:\n"
+                     f"_(Ví dụ: 10 = 10 người có thể dùng)_",
+                reply_markup=get_back_keyboard(),
+                parse_mode="Markdown"
+            )
+            context.user_data['waiting_for_giftcode_money_uses'] = True
+        except ValueError:
+            await update.message.reply_text(
+                text="❌ Số tiền không hợp lệ. Vui lòng nhập lại (VD: 100000):",
+                reply_markup=get_back_keyboard()
+            )
+
+    elif context.user_data.get('waiting_for_giftcode_money_uses'):
+        try:
+            uses = int(user_message.strip())
+            if uses <= 0:
+                await update.message.reply_text(
+                    text="❌ Số lần sử dụng phải lớn hơn 0. Vui lòng nhập lại:",
+                    reply_markup=get_back_keyboard()
+                )
+                return
+            
+            amount = context.user_data.get('giftcode_money_amount', 0)
+            context.user_data['waiting_for_giftcode_money_uses'] = False
+            
+            code = create_giftcode("money", amount, uses, user_id)
+            
+            await update.message.reply_text(
+                text=f"✅ *TẠO GIFTCODE THÀNH CÔNG!*\n\n"
+                     f"🎁 *Mã code:* `{code}`\n"
+                     f"💰 *Loại:* Tiền\n"
+                     f"💵 *Giá trị:* {amount:,} VND\n"
+                     f"🔢 *Số lần dùng:* {uses}\n\n"
+                     f"_Gửi mã này cho người dùng để họ nhận quà!_",
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+        except ValueError:
+            await update.message.reply_text(
+                text="❌ Số lần không hợp lệ. Vui lòng nhập lại (VD: 10):",
+                reply_markup=get_back_keyboard()
+            )
+
+    elif context.user_data.get('waiting_for_giftcode_days_value'):
+        try:
+            days = int(user_message.strip())
+            if days <= 0:
+                await update.message.reply_text(
+                    text="❌ Số ngày phải lớn hơn 0. Vui lòng nhập lại:",
+                    reply_markup=get_back_keyboard()
+                )
+                return
+            
+            context.user_data['giftcode_days_value'] = days
+            context.user_data['waiting_for_giftcode_days_value'] = False
+            
+            await update.message.reply_text(
+                text=f"⏰ *TẠO GIFTCODE THỜI GIAN*\n\n"
+                     f"Số ngày: *{days} ngày*\n\n"
+                     f"Vui lòng nhập số lần sử dụng:\n"
+                     f"_(Ví dụ: 10 = 10 người có thể dùng)_",
+                reply_markup=get_back_keyboard(),
+                parse_mode="Markdown"
+            )
+            context.user_data['waiting_for_giftcode_days_uses'] = True
+        except ValueError:
+            await update.message.reply_text(
+                text="❌ Số ngày không hợp lệ. Vui lòng nhập lại (VD: 7):",
+                reply_markup=get_back_keyboard()
+            )
+
+    elif context.user_data.get('waiting_for_giftcode_days_uses'):
+        try:
+            uses = int(user_message.strip())
+            if uses <= 0:
+                await update.message.reply_text(
+                    text="❌ Số lần sử dụng phải lớn hơn 0. Vui lòng nhập lại:",
+                    reply_markup=get_back_keyboard()
+                )
+                return
+            
+            days = context.user_data.get('giftcode_days_value', 0)
+            context.user_data['waiting_for_giftcode_days_uses'] = False
+            
+            code = create_giftcode("days", days, uses, user_id)
+            
+            await update.message.reply_text(
+                text=f"✅ *TẠO GIFTCODE THÀNH CÔNG!*\n\n"
+                     f"🎁 *Mã code:* `{code}`\n"
+                     f"⏰ *Loại:* Thời gian key\n"
+                     f"📅 *Giá trị:* {days} ngày\n"
+                     f"🔢 *Số lần dùng:* {uses}\n\n"
+                     f"_Gửi mã này cho người dùng để họ nhận quà!_",
+                reply_markup=get_main_menu_keyboard(user_id),
+                parse_mode="Markdown"
+            )
+        except ValueError:
+            await update.message.reply_text(
+                text="❌ Số lần không hợp lệ. Vui lòng nhập lại (VD: 10):",
+                reply_markup=get_back_keyboard()
+            )
+
+    else:
+        if context.user_data.get('waiting_for_key'):
+             await update.message.reply_text(
+                text="Vui lòng nhập key hoặc nhấn '⬅️ Quay lại':",
+                reply_markup=get_back_keyboard()
+            )
+        elif context.user_data.get('waiting_for_deposit_amount'):
+            await update.message.reply_text(
+                text="Vui lòng nhập số tiền hoặc nhấn '⬅️ Quay lại':",
+                reply_markup=get_back_keyboard()
+            )
+        else:
+            await update.message.reply_text(
+                text="Vui lòng chọn một tùy chọn từ menu bên dưới:",
+                reply_markup=get_main_menu_keyboard(user_id)
+            )
+
+async def handle_game_selection(update: Update, context: ContextTypes.DEFAULT_TYPE, game_name: str) -> None:
+    game = game_name.replace("🎮 ", "")
+    
+    if not check_user_key(update.effective_user.id):
+        await update.message.reply_text(
+            text="🔐 **TÀI KHOẢN CHƯA CÓ KEY ACTIVE**\n\nVui lòng mua key hoặc nhập key để tiếp tục.",
+            reply_markup=get_main_menu_keyboard(update.effective_user.id),
+            parse_mode="Markdown"
+        )
+        return
+        
+    await update.message.reply_text(f"🎯 Chọn tool cho {game}:", reply_markup={
+        "SUNWIN": get_sunwin_tools_keyboard(),
+        "HITCLUB": get_hitclub_tools_keyboard(),
+        "B52": get_b52_tools_keyboard(),
+        "LUCK8": get_luck8_tools_keyboard(),
+        "LC97": get_lc97_tools_keyboard(),
+    }.get(game, get_main_menu_keyboard(update.effective_user.id)))
+
+async def handle_tool_selection(update: Update, context: ContextTypes.DEFAULT_TYPE, tool_name: str) -> None:
+    user_id = update.effective_user.id
+    chat_id = update.message.chat_id
+    
+    if not check_user_key(user_id):
+        await update.message.reply_text(
+            text="🔐 **TÀI KHOẢN CHƯA CÓ KEY ACTIVE**\n\nVui lòng mua key hoặc nhập key để tiếp tục.",
+            reply_markup=get_main_menu_keyboard(user_id),
+            parse_mode="Markdown"
+        )
+        return
+
+    tool_map = {
+        "🎯 Sunwin Tài Xỉu": ("Sunwin Tài Xỉu", "sun_tx"),
+        "🎯 Sunwin Sicbo": ("Sunwin Sicbo", "sun_sb"),
+        "🎯 Hitclub MD5": ("Hitclub MD5", "hit_md5"),
+        "🎯 Hitclub Sicbo": ("Hitclub Sicbo", "hit_sb"),
+        "🎯 B52 MD5": ("B52 MD5", "b52_md5"),
+        "🎯 B52 Sicbo": ("B52 Sicbo", "b52_sb"),
+        "🎯 B52 Tài Xỉu": ("B52 Tài Xỉu", "b52_tx"),
+        "🎯 Luck8 MD5": ("Luck8 MD5", "luck8_md5"),
+        "🎯 LC97 MD5": ("LC97 MD5", "lc97_md5"),
+    }
+    
+    display_name, tool_type = tool_map.get(tool_name, (None, None))
+
+    if not tool_type:
+        await update.message.reply_text("Tool không hợp lệ.", reply_markup=get_main_menu_keyboard(user_id))
+        return
+
+    api_url = API_URLS.get(tool_type)
+    if not api_url:
+        await update.message.reply_text("Lỗi cấu hình API.", reply_markup=get_main_menu_keyboard(user_id))
+        return
+
+    context.user_data['current_tool'] = tool_type
+    context.user_data['current_api_url'] = api_url
+    context.user_data['current_display_name'] = display_name
+    
+    try:
+        prediction_data = await fetch_api_data(api_url, tool_type)
+        message_text = format_prediction_message(prediction_data)
+        
+        sent_message = await update.message.reply_text(
+            text=message_text,
+            parse_mode="Markdown",
+            reply_markup=get_refresh_prediction_inline(tool_type)
+        )
+        
+        context.user_data['last_prediction_message_id'] = sent_message.message_id
+        update_user_cooldown(user_id)
+        
+        logger.info(f"Đã gửi dự đoán đầu tiên cho {display_name} đến chat_id {chat_id}")
+    except Exception as e:
+        logger.error(f"Lỗi khi gửi dự đoán: {e}")
+        await update.message.reply_text(
+            text=f"❌ Lỗi khi lấy dữ liệu từ API. Vui lòng thử lại sau.",
+            reply_markup=get_main_menu_keyboard(user_id)
+        )
+
+async def stop_tool(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user_id = update.effective_user.id
+    context.user_data.clear()
+    
+    await update.message.reply_text(
+        "🏠 Bạn đã quay lại menu chính.",
+        reply_markup=get_main_menu_keyboard(user_id)
+    )
+
+async def show_log(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.message.reply_text(
+        "📊 **LOG TẠM THỜI**\n\nTính năng xem log chi tiết đang được phát triển. Vui lòng xem kết quả trực tiếp trên màn hình tool.",
+        reply_markup=get_tool_control_keyboard(),
+        parse_mode="Markdown"
+    )
+
+async def show_pending_deposits(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user_id = update.effective_user.id
+    if user_id != ADMIN_ID:
+        return
+
+    pending_deposits = get_pending_deposits()
+    
+    if not pending_deposits:
+        await update.message.reply_text("✅ Không có giao dịch nạp tiền nào đang chờ duyệt.")
+        return
+
+    for deposit_id, uid, amount, created_at, first_name, username, transfer_code in pending_deposits:
+        message_text = (
+            f"💰 **GIAO DỊCH NẠP TIỀN CHỜ DUYỆT #{deposit_id}**\n\n"
+            f"👤 User: **{first_name}** (@{username})\n"
+            f"🆔 User ID: `{uid}`\n"
+            f"💵 Số tiền: {amount:,} VND\n"
+            f"⏰ Tạo lúc: {created_at}\n"
+            f"📝 **Nội dung CK:** `{transfer_code}`"
+        )
+        
+        reply_markup = get_approve_deposit_keyboard(deposit_id)
+        
+        try:
+            await update.message.reply_text(
+                text=message_text,
+                reply_markup=reply_markup,
+                parse_mode="Markdown"
+            )
+        except Exception as e:
+            logger.error(f"Lỗi khi gửi deposit #{deposit_id}: {e}")
+            
+    if pending_deposits:
+        await update.message.reply_text("Đã tải xong danh sách giao dịch đang chờ duyệt.")
+
+async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user_id = update.effective_user.id
+    
+    if context.user_data.get('waiting_for_feedback'):
+        context.user_data['waiting_for_feedback'] = None
+        
+        photo = update.message.photo[-1]
+        photo_file_id = photo.file_id
+        
+        data_all = load_datakey()
+        data_all["users"][str(user_id)]["last_feedback_time"] = format_vietnam_time()
+        save_datakey(data_all)
+        
+        await update.message.reply_text(
+            text="✅ Cảm ơn bạn đã gửi feedback",
+            reply_markup=get_main_menu_keyboard(user_id)
+        )
+        
+        try:
+            user_data = data_all["users"].get(str(user_id), {})
+            
+            admin_message = (
+                f"📝 **FEEDBACK SỬ DỤNG CỦA ID {user_id}**\n\n"
+                f"TÊN: **{user_data.get('first_name', 'N/A')} {user_data.get('last_name', '')}**\n"
+                f"USER: @{user_data.get('username') or 'N/A'}"
+            )
+            
+            await context.bot.send_photo(
+                chat_id=ADMIN_ID,
+                photo=photo_file_id,
+                caption=admin_message,
+                parse_mode="Markdown"
+            )
+            logger.info(f"Đã gửi feedback từ user {user_id} cho admin")
+        except Exception as e:
+            logger.error(f"Lỗi gửi feedback cho admin: {e}")
+        
+        return
+    
+    if not context.user_data.get('waiting_for_bill'):
+        return
+    
+    deposit_id = context.user_data['waiting_for_bill']
+    context.user_data['waiting_for_bill'] = None
+    
+    data_all = load_datakey()
+    deposit_data = data_all["deposits"].get(str(deposit_id))
+    
+    if not deposit_data or deposit_data["status"] != "waiting_bill_photo":
+        await update.message.reply_text(
+            text="❌ Không tìm thấy giao dịch nạp tiền đang chờ.",
+            reply_markup=get_main_menu_keyboard(user_id)
+        )
+        return
+    
+    photo = update.message.photo[-1]
+    photo_file_id = photo.file_id
+    
+    data_all["deposits"][str(deposit_id)]["bill_photo_file_id"] = photo_file_id
+    data_all["deposits"][str(deposit_id)]["status"] = "waiting_admin_check"
+    save_datakey(data_all)
+    
+    try:
+        message_id = deposit_data.get("message_id")
+        chat_id = deposit_data.get("chat_id")
+        if message_id and chat_id:
+            await context.bot.delete_message(chat_id=chat_id, message_id=message_id)
+            logger.info(f"Đã xoá tin nhắn thông tin nạp #{deposit_id}")
+    except Exception as e:
+        logger.error(f"Lỗi xoá tin nhắn thông tin nạp: {e}")
+    
+    await update.message.reply_text(
+        text="✅ **ĐÃ NHẬN ẢNH BILL**\n\nCảm ơn bạn! Admin sẽ kiểm tra và duyệt tiền cho bạn sớm nhất.",
+        reply_markup=get_main_menu_keyboard(user_id),
+        parse_mode="Markdown"
+    )
+    
+    try:
+        user_data = data_all["users"].get(str(user_id), {})
+        transfer_code = deposit_data.get("transfer_code", "N/A")
+        
+        admin_message = (
+            f"🔔 **CÓ GIAO DỊCH NẠP TIỀN CẦN DUYỆT!**\n\n"
+            f"**Mã giao dịch #{deposit_id}**\n"
+            f"👤 User: **{user_data.get('first_name')}** (@{user_data.get('username') or 'N/A'})\n"
+            f"🆔 User ID: `{user_id}`\n"
+            f"💵 Số tiền: {deposit_data.get('amount'):,} VND\n"
+            f"📝 **Nội dung CK:** `{transfer_code}`\n\n"
+            "📸 **Bill chuyển khoản:**"
+        )
+        
+        await context.bot.send_photo(
+            chat_id=ADMIN_ID,
+            photo=photo_file_id,
+            caption=admin_message,
+            reply_markup=get_approve_deposit_keyboard(deposit_id),
+            parse_mode="Markdown"
+        )
+        logger.info(f"Đã gửi bill cho admin - deposit #{deposit_id}")
+    except Exception as e:
+        logger.error(f"Lỗi gửi thông báo admin: {e}")
+
+async def handle_key_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user_id = update.effective_user.id
+    
+    if not context.args or len(context.args) == 0:
+        await update.message.reply_text(
+            text="❌ **SAI CÚ PHÁP**\n\nVui lòng sử dụng: /key [mã key của bạn]\n\nVí dụ: /key 12345",
+            reply_markup=get_main_menu_keyboard(user_id),
+            parse_mode="Markdown"
+        )
+        return
+    
+    key = context.args[0].strip()
+    
+    success, message = activate_user_key(user_id, key)
+    
+    if success:
+        await update.message.reply_text(
+            text="✅ **KÍCH HOẠT KEY THÀNH CÔNG**\n\nKey đã được kích hoạt! Bạn có thể sử dụng tất cả tính năng của bot.",
+            reply_markup=get_main_menu_keyboard(user_id),
+            parse_mode="Markdown"
+        )
+    else:
+        await update.message.reply_text(
+            text=f"❌ **KÍCH HOẠT KEY THẤT BẠI**\n\n{message}\n\nVui lòng kiểm tra lại key hoặc liên hệ admin.",
+            reply_markup=get_main_menu_keyboard(user_id),
+            parse_mode="Markdown"
+        )
+
+async def callback_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    await query.answer()
+    data = query.data
+    user_id = query.from_user.id
+    chat_id = query.message.chat_id
+    
+    if data == "main_menu":
+        await start(query, context)
+        return
+    
+    elif data == "back_to_game_selection":
+        try:
+            await query.message.delete()
+        except Exception as e:
+            logger.error(f"Lỗi khi xoá tin nhắn: {e}")
+        
+        await context.bot.send_message(
+            chat_id=chat_id,
+            text="🎮 Chọn cổng game bạn muốn chạy tool:",
+            reply_markup=get_game_selection_keyboard()
+        )
+        return
+    
+    elif data.startswith("predict_"):
+        tool_type = data.replace("predict_", "")
+        
+        if not check_user_key(user_id):
+            await query.answer("❌ Bạn chưa có key active!", show_alert=True)
+            return
+        
+        can_request, remaining_time = check_user_cooldown(user_id)
+        if not can_request:
+            await query.answer(f"⏰ Vui lòng đợi {int(remaining_time)} giây trước khi gửi yêu cầu mới!", show_alert=True)
+            return
+        
+        api_url = context.user_data.get('current_api_url')
+        display_name = context.user_data.get('current_display_name')
+        
+        if not api_url or not display_name:
+            await query.answer("❌ Lỗi: Không tìm thấy thông tin tool. Vui lòng chọn lại tool.", show_alert=True)
+            return
+        
+        try:
+            old_message_id = context.user_data.get('last_prediction_message_id')
+            if old_message_id:
+                try:
+                    await context.bot.delete_message(chat_id=chat_id, message_id=old_message_id)
+                except Exception as e:
+                    logger.error(f"Lỗi khi xoá tin nhắn cũ: {e}")
+            
+            prediction_data = await fetch_api_data(api_url, tool_type)
+            message_text = format_prediction_message(prediction_data)
+            
+            sent_message = await context.bot.send_message(
+                chat_id=chat_id,
+                text=message_text,
+                parse_mode="Markdown",
+                reply_markup=get_refresh_prediction_inline(tool_type)
+            )
+            
+            context.user_data['last_prediction_message_id'] = sent_message.message_id
+            update_user_cooldown(user_id)
+            
+            await query.answer("✅ Đã cập nhật dự đoán mới!")
+            logger.info(f"Đã gửi dự đoán mới cho {display_name} đến user {user_id}")
+        except Exception as e:
+            logger.error(f"Lỗi khi gửi dự đoán: {e}")
+            await query.answer("❌ Lỗi khi lấy dữ liệu từ API. Vui lòng thử lại sau.", show_alert=True)
+        return
+    
+    elif data == "create_giftcode_money":
+        await query.edit_message_text(
+            text=f"💰 *TẠO GIFTCODE TIỀN*\n\n"
+                 f"Vui lòng nhập số tiền cho giftcode:\n"
+                 f"_(Ví dụ: 100000 = 100,000 VND)_",
+            parse_mode="Markdown"
+        )
+        context.user_data['waiting_for_giftcode_money_amount'] = True
+        return
+    
+    elif data == "create_giftcode_days":
+        await query.edit_message_text(
+            text=f"⏰ *TẠO GIFTCODE THỜI GIAN*\n\n"
+                 f"Vui lòng nhập số ngày cho giftcode:\n"
+                 f"_(Ví dụ: 7 = 7 ngày key)_",
+            parse_mode="Markdown"
+        )
+        context.user_data['waiting_for_giftcode_days_value'] = True
+        return
+    
+    if data.startswith("buy_"):
+        package_type = data
+        package_info = PAYMENT_CONFIG[package_type]
+        user_balance = get_user_balance(user_id)
+        
+        if user_balance < package_info["price"]:
+            await query.edit_message_text(
+                text=f"❌ **SỐ DƯ KHÔNG ĐỦ**\n\nGói key: {package_info['name']}\nGiá: {package_info['price']:,} VND\nSố dư của bạn: {user_balance:,} VND\n\nVui lòng nạp thêm tiền để mua key.",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🏠 Menu chính", callback_data="main_menu")]])
+            )
+            return
+        
+        update_user_balance(user_id, -package_info["price"])
+        
+        key_value, expires_at = create_key(package_type, user_id)
+        
+        message_text = (
+            f"✅ **MUA KEY THÀNH CÔNG**\n\n"
+            f"🎁 **Gói:** {package_info['name']}\n"
+            f"💰 **Giá:** {package_info['price']:,} VND\n"
+            f"🔑 **Key:** `{key_value}`\n"
+            f"⏰ **Hạn sử dụng:** {expires_at.split(' ')[0]}\n\n"
+            f"Bây giờ bạn có thể chọn **'Sử dụng key'** để bắt đầu sử dụng.\n"
+            f"Lệnh là: `/key {key_value}`\n\n"
+            f"💡 **Lưu ý:** Mỗi key chỉ dùng được 1 lần và hết hạn sẽ không dùng được nữa."
+        )
+        
+        await query.edit_message_text(
+            text=message_text,
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🏠 Menu chính", callback_data="main_menu")]]),
+            parse_mode="Markdown"
+        )
+        
+    elif data.startswith("cancel_deposit_"):
+        deposit_id = data.split("_")[2]
+        
+        data_all = load_datakey()
+        deposit_data = data_all["deposits"].get(deposit_id)
+        
+        if deposit_data:
+            update_deposit_status(deposit_id, "cancelled")
+            
+            try:
+                await context.bot.delete_message(
+                    chat_id=query.message.chat_id,
+                    message_id=query.message.message_id
+                )
+                logger.info(f"Đã xoá tin nhắn nạp tiền #{deposit_id}")
+            except Exception as e:
+                logger.error(f"Lỗi xoá tin nhắn: {e}")
+                await query.answer("Đã huỷ giao dịch", show_alert=True)
+        else:
+            await query.answer("Giao dịch không tồn tại", show_alert=True)
+    
+    elif data.startswith("paid_deposit_"):
+        deposit_id = data.split("_")[2]
+        
+        update_deposit_status(deposit_id, "waiting_bill_photo")
+        
+        await query.edit_message_caption(
+            caption="📸 **VUI LÒNG GỬI ẢNH BILL CHUYỂN KHOẢN**\n\nHãy chụp và gửi ảnh bill/biên lai chuyển khoản của bạn vào chat này.\n\nSau khi gửi ảnh, Admin sẽ kiểm tra và duyệt tiền cho bạn.",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Huỷ", callback_data=f"cancel_deposit_{deposit_id}")]])
+        )
+        
+        context.user_data['waiting_for_bill'] = deposit_id
+        logger.info(f"User {user_id} đang chờ gửi bill cho deposit #{deposit_id}")
+
+    elif data.startswith("approve_deposit_") and user_id == ADMIN_ID:
+        deposit_id = data.split("_")[2]
+        
+        data_all = load_datakey()
+        deposit_data = data_all["deposits"].get(deposit_id)
+        
+        if not deposit_data or deposit_data["status"] != "waiting_admin_check":
+            await query.answer("❌ Giao dịch không tồn tại hoặc đã được xử lý.", show_alert=True)
+            return
+
+        user_to_update = deposit_data["user_id"]
+        amount = deposit_data["amount"]
+        transfer_code = deposit_data.get("transfer_code", "N/A")
+        
+        update_user_balance(user_to_update, amount)
+        update_deposit_status(deposit_id, "approved")
+        
+        try:
+            await query.message.delete()
+            logger.info(f"Đã xóa tin nhắn duyệt deposit #{deposit_id}")
+        except Exception as e:
+            logger.error(f"Lỗi xóa tin nhắn: {e}")
+        
+        await context.bot.send_message(
+            chat_id=ADMIN_ID,
+            text=f"✅ **DUYỆT TIỀN THÀNH CÔNG ĐơN HÀNG #{deposit_id}**\n\n"
+                 f"👤 User ID: `{user_to_update}`\n"
+                 f"💵 Số tiền: **+{amount:,} VND**\n"
+                 f"📝 Mã CK: `{transfer_code}`\n"
+                 f"⏰ Thời gian: {format_vietnam_time()}",
+            parse_mode="Markdown"
+        )
+        
+        try:
+            new_balance = get_user_balance(user_to_update)
+            user_message = (
+                f"✅ **DUYỆT TIỀN THÀNH CÔNG ĐƠN HÀNG #{deposit_id}**\n\n"
+                f"👤 User ID: `{user_to_update}`\n"
+                f"💰 Số tiền đã nạp: **+{amount:,} VND**\n"
+                f"💵 Số dư mới: **{new_balance:,} VND**\n"
+                f"⏰ Thời gian: {format_vietnam_time()}\n\n"
+                "Bây giờ bạn có thể mua key để sử dụng bot."
+            )
+            await context.bot.send_message(
+                chat_id=user_to_update,
+                text=user_message,
+                reply_markup=get_main_menu_keyboard(user_to_update),
+                parse_mode="Markdown"
+            )
+        except Exception as e:
+            logger.error(f"Lỗi gửi thông báo user {user_to_update}: {e}")
+            
+    elif data.startswith("reject_deposit_") and user_id == ADMIN_ID:
+        deposit_id = data.split("_")[2]
+        
+        data_all = load_datakey()
+        deposit_data = data_all["deposits"].get(deposit_id)
+        user_to_notify = deposit_data.get("user_id") if deposit_data else None
+
+        if not deposit_data or deposit_data["status"] != "waiting_admin_check":
+            await query.answer("❌ Giao dịch không tồn tại hoặc đã được xử lý.", show_alert=True)
+            return
+        
+        transfer_code = deposit_data.get("transfer_code", "N/A")
+        amount = deposit_data.get("amount", 0)
+            
+        update_deposit_status(deposit_id, "rejected")
+        
+        try:
+            await query.message.delete()
+            logger.info(f"Đã xóa tin nhắn từ chối deposit #{deposit_id}")
+        except Exception as e:
+            logger.error(f"Lỗi xóa tin nhắn: {e}")
+        
+        await context.bot.send_message(
+            chat_id=ADMIN_ID,
+            text=f"❌ **ĐÃ TỪ CHỐI ĐƠN HÀNG #{deposit_id}**\n\n"
+                 f"👤 User ID: `{user_to_notify}`\n"
+                 f"💵 Số tiền: {amount:,} VND\n"
+                 f"📝 Mã CK: `{transfer_code}`\n"
+                 f"⏰ Thời gian: {format_vietnam_time()}",
+            parse_mode="Markdown"
+        )
+        
+        if user_to_notify:
+            try:
+                user_message = (
+                    f"❌ **TỪ CHỐI ĐƠN HÀNG #{deposit_id}**\n\n"
+                    f"👤 User ID: `{user_to_notify}`\n"
+                    f"💰 Số tiền: {amount:,} VND\n"
+                    f"⏰ Thời gian: {format_vietnam_time()}\n\n"
+                    f"Giao dịch đã bị từ chối. Vui lòng liên hệ Admin để kiểm tra lại."
+                )
+                await context.bot.send_message(
+                    chat_id=user_to_notify,
+                    text=user_message,
+                    reply_markup=get_main_menu_keyboard(user_to_notify),
+                    parse_mode="Markdown"
+                )
+            except Exception as e:
+                logger.error(f"Lỗi gửi thông báo user {user_to_notify}: {e}")
+
+async def handle_check_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user_id = update.effective_user.id
+    if user_id != ADMIN_ID:
+        return
+    
+    data = load_datakey()
+    
+    total_approved = 0
+    total_amount = 0
+    approved_list = []
+    
+    for deposit_id, deposit_data in data["deposits"].items():
+        if deposit_data["status"] == "approved":
+            total_approved += 1
+            total_amount += deposit_data["amount"]
+            approved_list.append({
+                "id": deposit_data["deposit_id"],
+                "user_id": deposit_data["user_id"],
+                "amount": deposit_data["amount"],
+                "created_at": deposit_data.get("created_at", "N/A")
+            })
+    
+    approved_list.sort(key=lambda x: x["created_at"], reverse=True)
+    
+    message_text = (
+        f"📊 **THỐNG KÊ GIAO DỊCH**\n\n"
+        f"✅ **Tổng giao dịch đã duyệt:** {total_approved}\n"
+        f"💰 **Tổng số tiền đã nạp:** {total_amount:,} VND\n"
+        f"⏰ **Thời gian:** {format_vietnam_time()}\n\n"
+        f"📜 **10 GIAO DỊCH GẦN NHẤT:**\n\n"
+    )
+    
+    for dep in approved_list[:10]:
+        message_text += (
+            f"🆔 GD #{dep['id']} - User ID: `{dep['user_id']}`\n"
+            f"💵 {dep['amount']:,} VND - {dep['created_at']}\n\n"
+        )
+    
+    await update.message.reply_text(
+        text=message_text,
+        parse_mode="Markdown"
+    )
+
+async def handle_reset_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user_id = update.effective_user.id
+    if user_id != ADMIN_ID:
+        return
+    
+    if not context.args or context.args[0].lower() != "confirm":
+        await update.message.reply_text(
+            text="⚠️ **CẢNH BÁO: LỆNH RESET TOÀN BỘ DỮ LIỆU**\n\n"
+                 "Lệnh này sẽ xóa toàn bộ:\n"
+                 "- Tất cả người dùng\n"
+                 "- Tất cả key\n"
+                 "- Tất cả giao dịch\n"
+                 "- Tất cả lịch sử\n\n"
+                 "Để xác nhận, gõ: `/reset confirm`",
+            parse_mode="Markdown"
+        )
+        return
+    
+    default_data = {
+        "users": {},
+        "keys": {},
+        "deposits": {},
+        "settings": {
+            "last_user_id": 0,
+            "last_key_id": 0,
+            "last_deposit_id": 0
+        }
+    }
+    
+    save_datakey(default_data)
+    
+    await update.message.reply_text(
+        text="✅ **ĐÃ RESET TOÀN BỘ DỮ LIỆU**\n\n"
+             f"⏰ Thời gian: {format_vietnam_time()}\n"
+             "Tất cả dữ liệu đã được xóa và reset về mặc định.",
+        parse_mode="Markdown"
+    )
+
+async def handle_mute_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user_id = update.effective_user.id
+    if user_id != ADMIN_ID:
+        return
+    
+    if not context.args or len(context.args) < 2:
+        await update.message.reply_text(
+            text="❌ **SAI CÚ PHÁP**\n\n"
+                 "Sử dụng: `/mute [user_id] [số giờ]`\n\n"
+                 "Ví dụ: `/mute 123456789 2` (mute user 2 giờ)",
+            parse_mode="Markdown"
+        )
+        return
+    
+    try:
+        target_user_id = int(context.args[0])
+        hours = float(context.args[1])
+        
+        data = load_datakey()
+        user_str = str(target_user_id)
+        
+        if user_str not in data["users"]:
+            await update.message.reply_text(
+                text=f"❌ Không tìm thấy User ID: `{target_user_id}`",
+                parse_mode="Markdown"
+            )
+            return
+        
+        mute_until = get_vietnam_time() + timedelta(hours=hours)
+        data["users"][user_str]["mute_until"] = format_vietnam_time(mute_until)
+        save_datakey(data)
+        
+        await update.message.reply_text(
+            text=f"✅ **ĐÃ MUTE NGƯỜI DÙNG**\n\n"
+                 f"👤 User ID: `{target_user_id}`\n"
+                 f"⏰ Thời gian mute: {hours} giờ\n"
+                 f"🔚 Hết hạn lúc: {format_vietnam_time(mute_until)}",
+            parse_mode="Markdown"
+        )
+        
+        try:
+            user_name = data["users"][user_str].get("first_name", "User")
+            await context.bot.send_message(
+                chat_id=target_user_id,
+                text=f"🔇 **BẠN ĐÃ BỊ MUTE**\n\n"
+                     f"👤 User ID: `{target_user_id}`\n"
+                     f"⏰ Thời gian mute: {hours} giờ\n"
+                     f"🔚 Hết hạn lúc: {format_vietnam_time(mute_until)}\n\n"
+                     f"Trong thời gian này, bạn không thể sử dụng bot.",
+                parse_mode="Markdown"
+            )
+        except Exception as e:
+            logger.error(f"Lỗi gửi thông báo mute cho user {target_user_id}: {e}")
+            
+    except ValueError:
+        await update.message.reply_text(
+            text="❌ **ĐỊNH DẠNG SAI**\n\nUser ID và số giờ phải là số.",
+            parse_mode="Markdown"
+        )
+
+async def handle_broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user_id = update.effective_user.id
+    if user_id != ADMIN_ID:
+        return
+    
+    if not context.args:
+        await update.message.reply_text(
+            text="❌ **SAI CÚ PHÁP**\n\n"
+                 "Sử dụng: `/broadcast [tin nhắn]`\n\n"
+                 "Ví dụ: `/broadcast Hệ thống sẽ bảo trì vào 10h sáng mai`",
+            parse_mode="Markdown"
+        )
+        return
+    
+    broadcast_message = " ".join(context.args)
+    data = load_datakey()
+    
+    sent_count = 0
+    failed_count = 0
+    
+    broadcast_text = (
+        f"📢 **THÔNG BÁO TỪ ADMIN**\n\n"
+        f"{broadcast_message}\n\n"
+        f"⏰ Thời gian: {format_vietnam_time()}"
+    )
+    
+    for user_str in data["users"]:
+        try:
+            await context.bot.send_message(
+                chat_id=int(user_str),
+                text=broadcast_text,
+                parse_mode="Markdown"
+            )
+            sent_count += 1
+        except Exception as e:
+            logger.error(f"Lỗi gửi broadcast cho user {user_str}: {e}")
+            failed_count += 1
+    
+    await update.message.reply_text(
+        text=f"✅ **HOÀN TẤT BROADCAST**\n\n"
+             f"📤 Đã gửi: {sent_count} người dùng\n"
+             f"❌ Thất bại: {failed_count} người dùng\n"
+             f"⏰ Thời gian: {format_vietnam_time()}",
+        parse_mode="Markdown"
+    )
+
+def check_user_muted(user_id):
+    data = load_datakey()
+    user_str = str(user_id)
+    
+    if user_str not in data["users"]:
+        return False
+    
+    mute_until = data["users"][user_str].get("mute_until")
+    if not mute_until:
+        return False
+    
+    mute_time = parse_vietnam_time(mute_until)
+    current_time = get_vietnam_time()
+    
+    if current_time < mute_time:
+        return True, mute_time
+    else:
+        data["users"][user_str]["mute_until"] = None
+        save_datakey(data)
+        return False
+
+def main():
+    init_datakey_file()
+    
+    application = ApplicationBuilder().token(TOKEN).build()
+
+    application.add_handler(CommandHandler("start", start))
+    application.add_handler(CommandHandler("key", handle_key_command))
+    application.add_handler(CommandHandler("check", handle_check_command))
+    application.add_handler(CommandHandler("reset", handle_reset_command))
+    application.add_handler(CommandHandler("mute", handle_mute_command))
+    application.add_handler(CommandHandler("broadcast", handle_broadcast_command))
+    application.add_handler(CallbackQueryHandler(callback_query_handler))
+    
+    application.add_handler(MessageHandler(filters.PHOTO, handle_photo))
+    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    
+    logger.info("Bot đang chạy...")
+    application.run_polling()
+
+if __name__ == "__main__":
+    main()

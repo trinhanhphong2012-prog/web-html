@@ -1,0 +1,25 @@
+{
+  "id": "@tiendataox",
+  "phien_hien_tai": 385686,
+  "phien": 385685,
+  "thoi_gian_phan_tich": "2026-01-24 12:45:59",
+  "du_doan": "Tài",
+  "ket_qua_hien_tai": "Xỉu",
+  "ty_le_thanh_cong": "75.0%",
+  "loai_pattern": "ALTERNATING",
+  "pattern_hien_tai": "Cầu xen kẽ, dự đoán T",
+  "lich_su_gan_nhat": "TTTTXTTXTTTXTXTXTXTX",
+  "giai_thich": "Cầu xen kẽ tiếp tục",
+  "thong_ke_10_phien_gan": {
+    "tai": "5 phiên",
+    "ty_le_tai": "50.0%",
+    "ty_le_xiu": "50.0%",
+    "xiu": "5 phiên"
+  },
+  "thong_ke_tong_quat": {
+    "tai": "20 phiên (66.7%)",
+    "tong_so_phien": 30,
+    "xiu": "10 phiên (33.3%)"
+  },
+  "he_thong": "tích hợp 31 module ttoan ai "
+}

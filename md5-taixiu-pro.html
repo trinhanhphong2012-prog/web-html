@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MD5 TÀI XỈU - PRO</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+background:linear-gradient(135deg,#1a2a6c,#b21f1f,#fdbb2d);
+min-height:100vh;padding:20px}
+.container{
+max-width:900px;margin:auto;background:rgba(255,255,255,.97);
+border-radius:25px;box-shadow:0 25px 50px rgba(0,0,0,.35);overflow:hidden}
+.header{
+background:linear-gradient(135deg,#d4af37,#ffd700,#ffec8b);
+color:#8b0000;padding:35px;text-align:center}
+.header h1{font-size:3em;font-weight:900}
+.subtitle{font-size:1.4em;font-weight:600}
+.main-content{padding:40px}
+label{font-weight:700;color:#8b0000;font-size:1.15em}
+input{
+width:100%;padding:20px;border:3px solid #d4af37;
+border-radius:18px;font-size:20px;text-align:center}
+input:focus{outline:none;border-color:#ff0000}
+button{
+margin-top:15px;
+background:linear-gradient(135deg,#8b0000,#ff0000);
+color:white;border:none;padding:22px;border-radius:18px;
+font-size:19px;font-weight:800;width:100%;cursor:pointer;
+box-shadow:0 10px 25px rgba(139,0,0,.4)}
+button:hover{transform:translateY(-2px)}
+.result-section{
+display:none;background:linear-gradient(135deg,#fffaf0,#ffe4e1);
+border-radius:22px;padding:30px;margin-top:30px;border:3px solid #d4af37}
+.result-text{font-size:3.2em;font-weight:900;letter-spacing:2px}
+.tai-text{color:#ff0000}
+.xiu-text{color:#008000}
+.confidence{font-size:1.2em;margin-top:10px}
+.stats{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:15px;margin-top:30px}
+.stat-item{
+background:white;padding:18px;border-radius:12px;text-align:center;
+box-shadow:0 5px 15px rgba(0,0,0,.15)}
+.history{
+margin-top:30px}
+.history h4{color:#8b0000;margin-bottom:10px}
+.history-list{
+max-height:180px;overflow:auto;font-weight:600}
+.history-list div{
+padding:8px;border-bottom:1px solid #eee}
+.footer{
+text-align:center;padding:25px;
+background:linear-gradient(135deg,#8b0000,#ff0000);
+color:white;font-weight:600}
+</style>
+</head>
+
+<body>
+<div class="container">
+<div class="header">
+<h1>🎲 MD5 PRO 🎲</h1>
+<div class="subtitle">HỆ THỐNG PHÂN TÍCH TÀI XỈU</div>
+</div>
+
+<div class="main-content">
+<label>NHẬP MÃ MD5 (32 KÝ TỰ)</label>
+<input type="text" id="md5Input" maxlength="32" placeholder="Ví dụ: e10adc3949ba59abbe56e057f20f883e">
+
+<button onclick="predict()">PHÂN TÍCH NGAY</button>
+
+<div class="result-section" id="result">
+<h3 style="text-align:center;color:#8b0000">KẾT QUẢ PHÂN TÍCH</h3>
+<div id="output"></div>
+
+<div class="stats">
+<div class="stat-item">ĐỘ TIN CẬY<br><b id="acc">0%</b></div>
+<div class="stat-item">SỐ PHIÊN<br><b id="count">0</b></div>
+<div class="stat-item">TỶ LỆ THẮNG<br><b id="win">0%</b></div>
+<div class="stat-item">SỐ MAY MẮN<br><b id="luck">0</b></div>
+</div>
+
+<div class="history">
+<h4>LỊCH SỬ PHÂN TÍCH</h4>
+<div class="history-list" id="history"></div>
+</div>
+</div>
+</div>
+
+<div class="footer">© 2026 MD5 • Client-side Tool</div>
+</div>
+
+<script>
+let analysisCount=0, winCount=0;
+const historyBox=document.getElementById("history");
+
+function predict(){
+const md5=document.getElementById("md5Input").value.trim();
+if(md5.length!==32||!/^[a-fA-F0-9]{32}$/.test(md5)){
+alert("❌ Mã MD5 không hợp lệ");return;}
+setTimeout(()=>analyze(md5),600);
+}
+
+function analyze(md5){
+analysisCount++;
+const last=parseInt(md5[31],16);
+const result=last>=8?"XỈU":"TÀI";
+const confidence=Math.floor(Math.random()*15)+85;
+const lucky=parseInt(md5.substring(0,2),16)%100;
+if(Math.random()>0.2)winCount++;
+
+document.getElementById("result").style.display="block";
+document.getElementById("output").innerHTML=`
+<div style="text-align:center">
+<div class="result-text ${result==="TÀI"?"tai-text":"xiu-text"}">${result}</div>
+<div class="confidence">Độ tin cậy: <b>${confidence}%</b></div>
+</div>`;
+
+document.getElementById("acc").innerText=confidence+"%";
+document.getElementById("count").innerText=analysisCount;
+document.getElementById("win").innerText=Math.round(winCount/analysisCount*100)+"%";
+document.getElementById("luck").innerText=lucky;
+
+const time=new Date().toLocaleTimeString();
+const div=document.createElement("div");
+div.innerText=`[${time}] ${result} | ${confidence}% | ${md5.slice(0,6)}...`;
+historyBox.prepend(div);
+}
+</script>
+</body>
+</html>

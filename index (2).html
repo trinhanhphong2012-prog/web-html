@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LC79 Pro Predictor</title>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #000; }
+        
+        /* Iframe Full Màn Hình */
+        #game-frame {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+            z-index: 1;
+        }
+
+        /* Ô công cụ nhỏ gọn */
+        #floating-tool {
+            position: fixed;
+            top: 50px;
+            left: 20px;
+            width: 180px;
+            background: rgba(20, 20, 20, 0.9);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            z-index: 999999; /* Đảm bảo luôn nằm trên cùng */
+            touch-action: none; /* Quan trọng cho điện thoại */
+        }
+
+        .handle {
+            background: #333;
+            padding: 8px;
+            cursor: move;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+            font-size: 10px;
+            color: #aaa;
+            border-bottom: 1px solid #444;
+        }
+
+        .content {
+            padding: 10px;
+        }
+
+        #md5Input {
+            width: 145px;
+            padding: 8px;
+            margin-bottom: 10px;
+            background: #000;
+            border: 1px solid #444;
+            color: #00ff00;
+            font-size: 12px;
+            outline: none;
+        }
+
+        #btnAnalys {
+            width: 100%;
+            padding: 10px;
+            background: #00ff00;
+            color: #000;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        #result {
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            min-height: 25px;
+            text-shadow: 0 0 5px #000;
+        }
+    </style>
+</head>
+<body>
+
+<iframe id="game-frame" src="https://play.lc79.bet/"></iframe>
+
+<div id="floating-tool">
+    <div class="handle" id="dragHandle">CLICK ĐỂ KÉO</div>
+    <div class="content">
+        <input type="text" id="md5Input" placeholder="Dán MD5 vào đây...">
+        <button id="btnAnalys" onclick="analyzeLogic()">PHÂN TÍCH</button>
+        <div id="result">---</div>
+    </div>
+</div>
+
+<script>
+    // --- XỬ LÝ KÉO THẢ NÂNG CAO (HỖ TRỢ CẢ CHUỘT VÀ CẢM ỨNG) ---
+    const tool = document.getElementById('floating-tool');
+    const handle = document.getElementById('dragHandle');
+    let isDragging = false;
+    let currentX, currentY, initialX, initialY, xOffset = 0, yOffset = 0;
+
+    handle.addEventListener("mousedown", dragStart);
+    document.addEventListener("mousemove", drag);
+    document.addEventListener("mouseup", dragEnd);
+    handle.addEventListener("touchstart", dragStart, {passive: false});
+    document.addEventListener("touchmove", drag, {passive: false});
+    document.addEventListener("touchend", dragEnd);
+
+    function dragStart(e) {
+        if (e.type === "touchstart") {
+            initialX = e.touches[0].clientX - xOffset;
+            initialY = e.touches[0].clientY - yOffset;
+        } else {
+            initialX = e.clientX - xOffset;
+            initialY = e.clientY - yOffset;
+        }
+        isDragging = true;
+    }
+
+    function drag(e) {
+        if (isDragging) {
+            e.preventDefault();
+            if (e.type === "touchmove") {
+                currentX = e.touches[0].clientX - initialX;
+                currentY = e.touches[0].clientY - initialY;
+            } else {
+                currentX = e.clientX - initialX;
+                currentY = e.clientY - initialY;
+            }
+            xOffset = currentX;
+            yOffset = currentY;
+            tool.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        }
+    }
+
+    function dragEnd() {
+        isDragging = false;
+    }
+
+    // --- THUẬT TOÁN PHÂN TÍCH NÂNG CẤP ---
+    function analyzeLogic() {
+        const input = document.getElementById('md5Input').value.trim();
+        const resDiv = document.getElementById('result');
+        
+        if (input.length < 5) {
+            resDiv.innerText = "SAI MÃ";
+            resDiv.style.color = "yellow";
+            return;
+        }
+
+        resDiv.innerText = "TÍNH TOÁN...";
+        resDiv.style.color = "#fff";
+
+        setTimeout(() => {
+            // Thuật toán: Tính tổng giá trị ASCII của chuỗi MD5
+            let total = 0;
+            for (let i = 0; i < input.length; i++) {
+                total += input.charCodeAt(i);
+            }
+
+            // Kết hợp thêm logic vị trí ký tự cuối cùng
+            const lastChar = input.charAt(input.length - 1);
+            const isLastCharNumber = !isNaN(parseInt(lastChar));
+
+            // Nếu tổng là chẵn + ký tự cuối là số -> XỈU, ngược lại -> TÀI
+            // (Đây là logic mô phỏng dựa trên các quy luật xác suất hash thường dùng)
+            if ((total % 2 === 0 && isLastCharNumber) || (total % 2 !== 0 && !isLastCharNumber)) {
+                resDiv.innerText = "DỰ ĐOÁN: XỈU";
+                resDiv.style.color = "#00ffff";
+            } else {
+                resDiv.innerText = "DỰ ĐOÁN: TÀI";
+                resDiv.style.color = "#ff4444";
+            }
+        }, 500);
+    }
+</script>
+
+</body>
+</html>

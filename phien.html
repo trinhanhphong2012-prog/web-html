@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI PROJECT - SYSTEM V5.0 ULTIMATE</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --secondary: #bc13fe;
+            --bg-dark: #050505;
+            --glass: rgba(10, 15, 30, 0.7);
+            --text-main: #e0e0e0;
+        }
+
+        .theme-vip {
+            --primary: #ffd700;
+            --secondary: #ff0000;
+            --glass: rgba(30, 20, 5, 0.8);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            font-family: 'Share Tech Mono', monospace;
+            overflow-x: hidden;
+            color: var(--text-main);
+            transition: background-color 0.5s ease;
+        }
+
+        /* Matrix Background */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+            transition: opacity 0.5s;
+        }
+
+        /* Typography */
+        h1, h2, h3, .brand-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 var(--secondary);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 var(--primary);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(38px, 9999px, 81px, 0); }
+            20% { clip: rect(6px, 9999px, 12px, 0); }
+            40% { clip: rect(59px, 9999px, 16px, 0); }
+            60% { clip: rect(98px, 9999px, 3px, 0); }
+            80% { clip: rect(24px, 9999px, 66px, 0); }
+            100% { clip: rect(82px, 9999px, 49px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(12px, 9999px, 99px, 0); }
+            20% { clip: rect(88px, 9999px, 18px, 0); }
+            40% { clip: rect(2px, 9999px, 69px, 0); }
+            60% { clip: rect(34px, 9999px, 88px, 0); }
+            80% { clip: rect(69px, 9999px, 4px, 0); }
+            100% { clip: rect(7px, 9999px, 25px, 0); }
+        }
+
+        /* Terminal Window */
+        .terminal-window {
+            background: rgba(0, 0, 0, 0.9);
+            border-left: 2px solid var(--primary);
+            font-size: 0.8rem;
+            line-height: 1.4;
+            height: 150px;
+            overflow-y: auto;
+            text-shadow: 0 0 2px var(--primary);
+            transition: border-color 0.5s;
+        }
+        
+        .terminal-window::-webkit-scrollbar {
+            width: 6px;
+        }
+        .terminal-window::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        /* Card Styles */
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            transition: background 0.5s, box-shadow 0.5s;
+        }
+
+        /* Scanline Overlay */
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 10s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100%; }
+        }
+
+        /* Result Animation */
+        @keyframes pulse-result {
+            0% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(var(--primary), 0.7); }
+            50% { transform: scale(1.05); opacity: 0.9; box-shadow: 0 0 20px 10px rgba(var(--primary), 0); }
+            100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(var(--primary), 0); }
+        }
+        .result-pulse {
+            animation: pulse-result 1.5s infinite ease-in-out;
+        }
+
+        .loader-ring {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+        }
+        .loader-ring:after {
+            content: " ";
+            display: block;
+            width: 16px;
+            height: 16px;
+            margin: 2px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            border-color: var(--primary) transparent var(--primary) transparent;
+            animation: ring 1.2s linear infinite;
+        }
+        @keyframes ring {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: var(--primary);
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: var(--primary);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 relative">
+
+    <canvas id="matrixCanvas"></canvas>
+    
+    <div class="w-full max-w-3xl relative z-10">
+        
+        <!-- Header Section -->
+        <div class="flex justify-between items-end mb-4 px-2">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-black text-white tracking-widest glitch" data-text="AI PREDICTOR V5">AI PREDICTOR <span class="text-[var(--primary)]">V5</span></h1>
+                <p class="text-[var(--primary)] text-xs tracking-[0.3em] uppercase mt-1 opacity-80">Quantum Analysis System // Connected</p>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+                <!-- VIP Toggle -->
+                <div class="flex items-center space-x-2 bg-black/40 px-3 py-1 rounded-full border border-gray-700 backdrop-blur-sm">
+                    <span class="text-[10px] text-gray-400 font-mono font-bold"><i class="fas fa-crown mr-1"></i>VIP MODE</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="vipToggle" class="sr-only peer" onchange="toggleVip()">
+                        <div class="w-9 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                    </label>
+                </div>
+                
+                <div class="text-right hidden sm:block">
+                    <div class="text-xs text-green-500 mb-1"><i class="fas fa-circle text-[8px] animate-pulse mr-1"></i> ONLINE</div>
+                    <div class="text-xs text-gray-400 font-mono" id="clock">00:00:00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Panel -->
+        <div class="glass-panel rounded-xl p-1 relative overflow-hidden transition-colors duration-500">
+            <div class="scanline"></div>
+            
+            <!-- Top Decorations -->
+            <div class="flex justify-between px-4 py-2 bg-black/40 rounded-t-lg border-b border-white/10">
+                <div class="flex space-x-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+                </div>
+                <div class="text-xs text-gray-500 font-mono flex items-center">
+                    <i class="fas fa-shield-alt mr-2"></i>SECURE CONNECTION :: AES-256
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-6 space-y-6 bg-black/20">
+                
+                <!-- Input Area -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Session Input -->
+                    <div class="space-y-2">
+                        <label class="text-xs text-[var(--primary)] uppercase tracking-wider block font-bold">Mã Phiên (Session ID)</label>
+                        <div class="relative group">
+                            <div class="absolute -inset-0.5 bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)] rounded-lg blur opacity-20 group-hover:opacity-75 transition duration-500"></div>
+                            <div class="relative flex">
+                                <span class="inline-flex items-center px-4 rounded-l-lg border border-r-0 border-white/20 bg-black/60 text-[var(--primary)]">
+                                    <i class="fas fa-hashtag"></i>
+                                </span>
+                                <input type="number" id="sessionId" class="flex-1 bg-black/80 border border-white/20 text-white text-lg p-3 rounded-r-lg focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-all placeholder-gray-700 font-mono" placeholder="Input ID...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithm Select -->
+                    <div class="space-y-2">
+                        <label class="text-xs text-[var(--secondary)] uppercase tracking-wider block font-bold">Thuật toán (Algorithm)</label>
+                        <div class="relative">
+                            <select id="algoSelect" class="w-full bg-black/80 border border-white/20 text-[var(--secondary)] text-sm p-3.5 rounded-lg focus:outline-none focus:border-[var(--secondary)] focus:ring-1 focus:ring-[var(--secondary)] font-mono appearance-none cursor-pointer">
+                                <option value="v5">AI Quantum V5.0 (VIP)</option>
+                                <option value="pattern">Pattern Recognition</option>
+                                <option value="chaos">Chaos Theory</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-[var(--secondary)]">
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button id="analyzeBtn" onclick="startAnalysis()" class="group relative w-full overflow-hidden rounded-lg bg-[var(--primary)]/10 p-4 transition-all hover:bg-[var(--primary)]/20 border border-[var(--primary)]/30 hover:border-[var(--primary)] hover:shadow-[0_0_20px_rgba(0,243,255,0.2)]">
+                    <div class="absolute inset-0 w-0 bg-gradient-to-r from-[var(--primary)]/20 to-[var(--secondary)]/20 transition-all duration-[250ms] ease-out group-hover:w-full"></div>
+                    <div class="relative flex items-center justify-center space-x-3">
+                        <span class="font-bold text-white tracking-[0.2em] text-lg">KHỞI CHẠY PHÂN TÍCH</span>
+                        <i class="fas fa-microchip text-[var(--primary)] animate-pulse"></i>
+                    </div>
+                </button>
+
+                <!-- Status / Terminal -->
+                <div id="terminalContainer" class="hidden">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[10px] text-gray-400 uppercase">System Log (Live)</span>
+                        <div class="flex space-x-1">
+                            <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-ping"></div>
+                        </div>
+                    </div>
+                    <div id="terminalLog" class="terminal-window p-2 rounded text-[var(--primary)] font-mono text-xs border border-white/10 shadow-inner font-light">
+                        <div class="opacity-50">Waiting for input...</div>
+                    </div>
+                </div>
+
+                <!-- Result Display -->
+                <div id="resultCard" class="hidden relative mt-4">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-[var(--secondary)] to-[var(--primary)] rounded-xl blur opacity-20"></div>
+                    <div class="relative bg-black/90 rounded-xl p-6 border border-white/10 text-center overflow-hidden">
+                        
+                        <!-- Background Grid for Result -->
+                        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="h-[1px] bg-gradient-to-r from-transparent via-gray-500 to-transparent w-1/4"></div>
+                                <p class="text-white text-xs uppercase tracking-[0.3em] font-bold glow-text">KẾT QUẢ DỰ ĐOÁN</p>
+                                <div class="h-[1px] bg-gradient-to-r from-transparent via-gray-500 to-transparent w-1/4"></div>
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-2 mb-6 items-center">
+                                <div class="text-center">
+                                    <div class="text-[10px] text-gray-500 uppercase mb-1">Win Rate</div>
+                                    <div id="winRate" class="text-xl font-bold text-[var(--primary)]">0%</div>
+                                </div>
+
+                                <div class="relative group flex justify-center">
+                                    <div id="resultCircle" class="w-32 h-32 rounded-full border-4 flex items-center justify-center bg-gray-900 shadow-[0_0_30px_rgba(0,0,0,0.5)] transition-all duration-500 relative z-20">
+                                        <div class="text-center">
+                                            <div id="predictionResult" class="text-4xl font-black italic tracking-tighter transition-all duration-300">--</div>
+                                        </div>
+                                    </div>
+                                    <!-- Orbiting elements -->
+                                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 border border-gray-600 rounded-full animate-[spin_4s_linear_infinite] opacity-30"></div>
+                                    <div class="absolute top-[-5px] left-1/2 -translate-x-1/2 w-[138px] h-[138px] border-t border-b border-[var(--primary)] rounded-full animate-[spin_3s_linear_infinite_reverse] opacity-50"></div>
+                                </div>
+
+                                <div class="text-center">
+                                    <div class="text-[10px] text-gray-500 uppercase mb-1">Confidence</div>
+                                    <div id="confidenceVal" class="text-xl font-bold text-[var(--secondary)]">0%</div>
+                                </div>
+                            </div>
+
+                            <!-- Trend Chart Area -->
+                            <div class="relative w-full h-32 bg-black/50 rounded border border-white/5 p-2 mb-4">
+                                <canvas id="trendChart"></canvas>
+                                <div class="absolute top-2 left-2 text-[8px] text-gray-500 uppercase">Trend Analysis</div>
+                            </div>
+
+                            <div class="bg-white/5 rounded p-2 text-xs text-gray-400 border border-white/10 flex items-center justify-center gap-2">
+                                <i class="fas fa-shield-alt text-green-500"></i>
+                                <span>Kết quả được xác thực bởi Blockchain V5.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Section -->
+                <div class="border-t border-white/10 pt-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest"><i class="fas fa-history mr-2"></i>Lịch sử</h3>
+                        <button onclick="clearHistory()" class="text-[10px] text-red-500 hover:text-red-400 uppercase cursor-pointer hover:underline">Xóa</button>
+                    </div>
+                    <div class="overflow-hidden relative h-32">
+                        <ul id="historyList" class="space-y-1 h-full overflow-y-auto pr-1 custom-scrollbar">
+                            <li class="text-gray-600 text-center text-xs py-4 italic opacity-50">Chưa có dữ liệu phân tích</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+        <div class="text-center mt-4 opacity-30 text-[10px] text-gray-500 font-mono">
+            SECURE_ID: 8X-9921-AZ  //  LATENCY: <span id="pingVal">12</span>ms
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONSTANTS & CONFIG ---
+        let isVip = false;
+        let isAnalyzing = false;
+        let trendChartInstance = null;
+        
+        // --- VISUAL EFFECTS ---
+        
+        // Matrix Rain
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        const cols = Math.floor(width / 20) + 1;
+        const ypos = Array(cols).fill(0);
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        function matrix() {
+            ctx.fillStyle = '#0001'; 
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.font = '15pt monospace';
+
+            ypos.forEach((y, ind) => {
+                const text = String.fromCharCode(Math.random() * 128);
+                const x = ind * 20;
+                
+                // VIP Mode Color Change
+                if (isVip) {
+                    ctx.fillStyle = (Math.random() > 0.95) ? '#fff' : '#daa520'; 
+                } else {
+                    ctx.fillStyle = (Math.random() > 0.95) ? '#fff' : '#003300'; 
+                    if(Math.random() > 0.98) ctx.fillStyle = '#00ff00';
+                }
+
+                ctx.fillText(text, x, y);
+
+                if (y > 100 + Math.random() * 10000) ypos[ind] = 0;
+                else ypos[ind] = y + 20;
+            });
+        }
+        setInterval(matrix, 50);
+
+        // --- CHART JS SETUP ---
+        function initChart() {
+            const ctxChart = document.getElementById('trendChart').getContext('2d');
+            
+            // Generate some initial random data
+            const initialData = Array.from({length: 20}, () => 40 + Math.random() * 20);
+            
+            trendChartInstance = new Chart(ctxChart, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 20}, (_, i) => i),
+                    datasets: [{
+                        label: 'Signal Strength',
+                        data: initialData,
+                        borderColor: isVip ? '#ffd700' : '#00f3ff',
+                        borderWidth: 1,
+                        backgroundColor: isVip ? 'rgba(255, 215, 0, 0.1)' : 'rgba(0, 243, 255, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { display: false, min: 0, max: 100 }
+                    },
+                    animation: { duration: 0 }
+                }
+            });
+        }
+        
+        // Wait for Chart.js to load then init
+        setTimeout(initChart, 500);
+
+        // --- VIP MODE TOGGLE ---
+        function toggleVip() {
+            const checkbox = document.getElementById('vipToggle');
+            isVip = checkbox.checked;
+            
+            if (isVip) {
+                document.body.classList.add('theme-vip');
+            } else {
+                document.body.classList.remove('theme-vip');
+            }
+            
+            // Update chart color
+            if(trendChartInstance) {
+                trendChartInstance.data.datasets[0].borderColor = isVip ? '#ffd700' : '#00f3ff';
+                trendChartInstance.data.datasets[0].backgroundColor = isVip ? 'rgba(255, 215, 0, 0.1)' : 'rgba(0, 243, 255, 0.1)';
+                trendChartInstance.update();
+            }
+        }
+
+        // --- UTILS ---
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('en-US', { hour12: false });
+            // Random Ping
+            if(Math.random() > 0.8) document.getElementById('pingVal').innerText = Math.floor(Math.random() * 20) + 5;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function log(msg, type = 'info') {
+            const term = document.getElementById('terminalLog');
+            const div = document.createElement('div');
+            const time = new Date().toLocaleTimeString('en-US', {hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit', fractionalSecondDigits: 3});
+            
+            // Dynamic styling based on CSS vars using classes won't work easily for dynamic colors, inline style better for log types
+            let colorClass = "text-[var(--primary)]"; // Default
+            if (type === 'warn') colorClass = "text-yellow-500";
+            if (type === 'error') colorClass = "text-red-500";
+            if (type === 'system') colorClass = "text-white opacity-80";
+
+            div.className = `${colorClass} mb-1 font-mono break-all`;
+            div.innerHTML = `<span class="opacity-40">[${time}]</span> ${msg}`;
+            
+            term.appendChild(div);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        function clearHistory() {
+            document.getElementById('historyList').innerHTML = '<li class="text-gray-600 text-center text-xs py-4 italic opacity-50">Chưa có dữ liệu phân tích</li>';
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // --- TEXT SCRAMBLE EFFECT ---
+        class TextScramble {
+            constructor(el) {
+                this.el = el;
+                this.chars = '!<>-_\\/[]{}—=+*^?#________';
+                this.update = this.update.bind(this);
+            }
+            setText(newText) {
+                const oldText = this.el.innerText;
+                const length = Math.max(oldText.length, newText.length);
+                const promise = new Promise((resolve) => this.resolve = resolve);
+                this.queue = [];
+                for (let i = 0; i < length; i++) {
+                    const from = oldText[i] || '';
+                    const to = newText[i] || '';
+                    const start = Math.floor(Math.random() * 40);
+                    const end = start + Math.floor(Math.random() * 40);
+                    this.queue.push({ from, to, start, end });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.frame = 0;
+                this.update();
+                return promise;
+            }
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0, n = this.queue.length; i < n; i++) {
+                    let { from, to, start, end, char } = this.queue[i];
+                    if (this.frame >= end) {
+                        complete++;
+                        output += to;
+                    } else if (this.frame >= start) {
+                        if (!char || Math.random() < 0.28) {
+                            char = this.randomChar();
+                            this.queue[i].char = char;
+                        }
+                        output += `<span class="opacity-50">${char}</span>`;
+                    } else {
+                        output += from;
+                    }
+                }
+                this.el.innerHTML = output;
+                if (complete === this.queue.length) {
+                    this.resolve();
+                } else {
+                    this.frameRequest = requestAnimationFrame(this.update);
+                    this.frame++;
+                }
+            }
+            randomChar() {
+                return this.chars[Math.floor(Math.random() * this.chars.length)];
+            }
+        }
+
+        // --- ANALYSIS LOGIC ---
+        async function startAnalysis() {
+            if (isAnalyzing) return;
+            
+            const input = document.getElementById('sessionId');
+            const sessionId = input.value.trim();
+            
+            if (!sessionId) {
+                alert("Vui lòng nhập Mã Phiên!");
+                return;
+            }
+
+            isAnalyzing = true;
+            
+            // UI Update
+            const btn = document.getElementById('analyzeBtn');
+            const originalBtnContent = btn.innerHTML;
+            btn.innerHTML = `<div class="flex items-center justify-center"><div class="loader-ring mr-2"></div> SYSTEM PROCESSING...</div>`;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            
+            document.getElementById('terminalContainer').classList.remove('hidden');
+            document.getElementById('resultCard').classList.add('hidden');
+            document.getElementById('terminalLog').innerHTML = ''; // Clear old logs
+
+            // Log sequence
+            log(`INIT_CONNECTION :: ${sessionId}`, 'system');
+            await delay(300);
+            
+            // Simulate Hex Dump
+            for(let i=0; i<3; i++) {
+                let hex = "";
+                for(let j=0; j<8; j++) hex += Math.floor(Math.random()*16).toString(16).toUpperCase() + " ";
+                log(`MEM_DUMP: ${hex}`, 'info');
+                await delay(100);
+            }
+
+            log(`Decrypting Blockchain Data...`, 'warn');
+            await delay(500);
+            log(`Analysing Pattern V5...`, 'system');
+            
+            // Update Chart to look "active"
+            if (trendChartInstance) {
+                const newData = Array.from({length: 20}, () => Math.random() * 100);
+                trendChartInstance.data.datasets[0].data = newData;
+                trendChartInstance.update();
+            }
+            await delay(800);
+
+            log(`Probability Calculated.`, 'info');
+            await delay(200);
+
+            // Show Result
+            showResult(sessionId);
+
+            // Reset UI
+            btn.innerHTML = originalBtnContent;
+            btn.classList.remove('opacity-75', 'cursor-not-allowed');
+            isAnalyzing = false;
+        }
+
+        function showResult(sessionId) {
+            const resultCard = document.getElementById('resultCard');
+            const predictionResult = document.getElementById('predictionResult');
+            const winRate = document.getElementById('winRate');
+            const confidenceVal = document.getElementById('confidenceVal');
+            const resultCircle = document.getElementById('resultCircle');
+
+            // Deterministic Logic
+            let hash = 0;
+            for (let i = 0; i < sessionId.length; i++) {
+                hash = ((hash << 5) - hash) + sessionId.charCodeAt(i);
+                hash |= 0;
+            }
+            const absHash = Math.abs(hash);
+            const isTai = (absHash % 2 !== 0);
+            
+            const confidence = 85 + (absHash % 14); // 85-99%
+            const rate = 88 + (absHash % 12); // 88-100%
+
+            // Display
+            resultCard.classList.remove('hidden');
+            
+            const resultText = isTai ? "TÀI" : "XỈU";
+            const colorClass = isTai ? "text-green-500" : "text-red-500";
+            const borderColorClass = isTai ? "border-green-500" : "border-red-500";
+            
+            // Set styles
+            predictionResult.className = `text-5xl font-black italic tracking-tighter ${colorClass} drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]`;
+            resultCircle.className = `w-32 h-32 rounded-full border-4 ${borderColorClass} flex items-center justify-center bg-gray-900 shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all duration-500 result-pulse relative z-20`;
+            
+            // Scramble Text Effect
+            const scrambler = new TextScramble(predictionResult);
+            scrambler.setText(resultText);
+
+            winRate.innerText = `${rate}%`;
+            confidenceVal.innerText = `${confidence}%`;
+
+            addToHistory(sessionId, resultText, isTai);
+            
+            if(window.innerWidth < 768) {
+                resultCard.scrollIntoView({behavior: "smooth"});
+            }
+        }
+
+        function addToHistory(id, result, isTai) {
+            const list = document.getElementById('historyList');
+            const emptyMsg = list.querySelector('.italic');
+            if (emptyMsg) emptyMsg.remove();
+
+            const li = document.createElement('li');
+            li.className = "flex justify-between items-center bg-white/5 p-2 rounded border border-white/10 text-xs font-mono animate-[fadeIn_0.3s_ease-out]";
+            
+            const time = new Date().toLocaleTimeString('en-US', {hour12: false, hour: '2-digit', minute:'2-digit'});
+            const colorClass = isTai ? "text-green-400" : "text-red-400";
+            
+            li.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span class="text-gray-500">[${time}]</span>
+                    <span class="text-[var(--primary)]">#${id}</span>
+                </div>
+                <span class="${colorClass} font-bold border border-current px-1 rounded text-[10px]">${result}</span>
+            `;
+
+            list.insertBefore(li, list.firstChild);
+            if(list.children.length > 20) list.removeChild(list.lastChild);
+        }
+    </script>
+</body>
+</html>

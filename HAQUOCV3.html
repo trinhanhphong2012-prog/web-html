@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MD5 TX VIP AI</title>
+
+<style>
+:root{
+--green:#00ff41;
+--blue:#00bfff;
+--red:#ff4444;
+--bg:#050805;
+--card:rgba(0,30,10,.75);
+}
+*{box-sizing:border-box;font-family:Courier New,monospace}
+body{
+margin:0;
+background:radial-gradient(circle at top,#001a0a,#000);
+color:var(--green);
+display:flex;
+justify-content:center;
+padding:16px
+}
+.container{
+max-width:420px;
+width:100%;
+border:1px solid var(--green);
+border-radius:14px;
+box-shadow:0 0 20px var(--green);
+background:var(--card);
+overflow:hidden
+}
+header{
+text-align:center;
+padding:18px;
+border-bottom:1px solid var(--green)
+}
+header h1{
+margin:0;
+text-shadow:0 0 10px var(--green)
+}
+header p{opacity:.8;font-size:13px}
+
+.card{padding:16px;border-bottom:1px solid rgba(0,255,65,.25)}
+label{font-size:13px}
+input,button{
+width:100%;
+padding:12px;
+margin-top:10px;
+background:#001a0a;
+color:var(--green);
+border:1px solid var(--green);
+border-radius:8px;
+outline:none
+}
+button{font-weight:bold;cursor:pointer}
+button:active{transform:scale(.98)}
+
+.loading{
+display:none;
+text-align:center;
+margin-top:12px;
+animation:pulse 1.2s infinite
+}
+@keyframes pulse{
+0%{opacity:.3}50%{opacity:1}100%{opacity:.3}
+}
+
+.result{display:none;margin-top:12px}
+
+.bar{
+height:16px;
+background:#002a10;
+border-radius:10px;
+overflow:hidden;
+margin-top:6px
+}
+.fill{
+height:100%;
+width:0;
+transition:width 1s ease;
+box-shadow:0 0 10px
+}
+.tai-fill{background:linear-gradient(90deg,var(--green),var(--blue))}
+.xiu-fill{background:linear-gradient(90deg,var(--red),#ff8888)}
+
+.big-pred{
+margin-top:14px;
+padding:10px;
+text-align:center;
+font-size:18px;
+font-weight:bold;
+border-radius:10px;
+animation:glow 1.5s infinite alternate
+}
+@keyframes glow{
+from{box-shadow:0 0 8px}
+to{box-shadow:0 0 18px}
+}
+
+.history{
+display:flex;
+gap:6px;
+flex-wrap:wrap;
+margin-top:10px
+}
+.h-item{
+padding:4px 10px;
+border-radius:12px;
+font-size:12px;
+border:1px solid
+}
+.tai{border-color:var(--green)}
+.xiu{border-color:var(--red);color:var(--red)}
+
+.footer{
+text-align:center;
+padding:10px;
+font-size:12px;
+opacity:.7
+}
+.warn{
+margin-top:8px;
+color:#ffcc00;
+font-size:12px
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<header>
+<h1>MD5 VIP AI</h1>
+<p>HEURISTIC + ADAPTIVE LEARNING</p>
+</header>
+
+<div class="card">
+<label>&gt; NHẬP MD5 (32 HEX)</label>
+<input id="md5" placeholder="5d41402abc4b2a76b9719d911017c592">
+<button onclick="run()">PHÂN TÍCH</button>
+<div class="loading" id="loading">ĐANG GIẢI MÃ AI...</div>
+
+<div class="result" id="result">
+<div>
+TÀI: <span id="taiP">0%</span>
+<div class="bar"><div id="taiBar" class="fill tai-fill"></div></div>
+</div>
+
+<div style="margin-top:8px">
+XỈU: <span id="xiuP">0%</span>
+<div class="bar"><div id="xiuBar" class="fill xiu-fill"></div></div>
+</div>
+
+<div id="final" class="big-pred"></div>
+<div id="trend"></div>
+<div id="warn" class="warn"></div>
+</div>
+</div>
+
+<div class="card">
+<b>LỊCH SỬ AI</b>
+<div id="history" class="history"></div>
+</div>
+
+<div class="footer">
+MD5 VIP AI v3.0 – Simulation Engine
+</div>
+</div>
+
+<script>
+let history = JSON.parse(localStorage.getItem("md5_ai")||"[]");
+
+function valid(md5){return /^[a-f0-9]{32}$/i.test(md5)}
+
+function analyze(md5){
+let s=0,e=0,h=0,r=1,mr=1;
+for(let i=0;i<32;i++){
+let v=parseInt(md5[i],16);
+s+=v; v%2===0&&e++; v>=8&&h++;
+if(i>0&&md5[i]==md5[i-1]){r++;mr=Math.max(mr,r)}else r=1;
+}
+let fold=0;
+for(let i=0;i<32;i+=4) fold+=parseInt(md5.substr(i,4),16);
+fold%=1000;
+
+let base=
+(s/(32*15))*0.25+
+(h/32)*0.2+
+(e/32)*0.15+
+(mr/6)*0.15+
+(fold/1000)*0.25;
+
+let bias=0;
+if(history.length>=6){
+let t=history.slice(-6).filter(x=>x=="tài").length;
+if(t>=5) bias-=0.1;
+if(6-t>=5) bias+=0.1;
+}
+
+let tai=Math.min(.95,Math.max(.05,base+bias));
+return {tai:Math.round(tai*100),xiu:Math.round((1-tai)*100)};
+}
+
+function renderHistory(){
+let h=document.getElementById("history");
+h.innerHTML="";
+history.forEach(v=>{
+let d=document.createElement("div");
+d.className="h-item "+(v=="tài"?"tai":"xiu");
+d.textContent=v.toUpperCase();
+h.appendChild(d);
+});
+}
+
+renderHistory();
+
+function run(){
+let md5=document.getElementById("md5").value.trim().toLowerCase();
+if(!valid(md5)) return alert("MD5 KHÔNG HỢP LỆ");
+
+document.getElementById("loading").style.display="block";
+document.getElementById("result").style.display="none";
+
+setTimeout(()=>{
+let r=analyze(md5);
+let pred=r.tai>r.xiu?"tài":"xỉu";
+
+history.push(pred);
+localStorage.setItem("md5_ai",JSON.stringify(history));
+
+document.getElementById("taiP").textContent=r.tai+"%";
+document.getElementById("xiuP").textContent=r.xiu+"%";
+document.getElementById("taiBar").style.width=r.tai+"%";
+document.getElementById("xiuBar").style.width=r.xiu+"%";
+
+let f=document.getElementById("final");
+f.textContent="DỰ ĐOÁN: "+pred.toUpperCase();
+f.style.border="1px solid";
+f.style.color=pred=="tài"?"var(--green)":"var(--red)";
+
+let streak=1;
+for(let i=history.length-1;i>0;i--){
+if(history[i]==history[i-1]) streak++;
+else break;
+}
+
+document.getElementById("trend").textContent=
+streak>=3?`TREND: ${pred.toUpperCase()} x${streak}`:"TREND: KHÔNG RÕ";
+
+document.getElementById("warn").textContent=
+streak>=5?"⚠️ CẢNH BÁO GÃY CẦU":"";
+
+renderHistory();
+
+document.getElementById("loading").style.display="none";
+document.getElementById("result").style.display="block";
+},1200);
+}
+</script>
+</body>
+</html>

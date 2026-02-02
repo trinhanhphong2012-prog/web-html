@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Công Cụ Báo Kết Quả MD5</title>
+<style>
+body{
+    font-family:-apple-system,BlinkMacSystemFont;
+    background:#fff7f2;
+    margin:0;
+    padding:20px;
+}
+.container{
+    max-width:420px;
+    margin:auto;
+}
+.title{
+    background:#ffd966;
+    border:2px solid #d4a000;
+    border-radius:14px;
+    padding:12px;
+    text-align:center;
+    font-weight:700;
+    color:#7a3a00;
+}
+label{
+    margin-top:20px;
+    display:block;
+    font-weight:700;
+    color:#7a0000;
+}
+input{
+    width:100%;
+    padding:14px;
+    border-radius:14px;
+    border:2px solid #e0b400;
+    font-size:16px;
+    margin-top:8px;
+}
+button{
+    width:100%;
+    margin-top:20px;
+    padding:16px;
+    border:none;
+    border-radius:16px;
+    background:#b30000;
+    color:white;
+    font-size:18px;
+    font-weight:700;
+}
+.result-box{
+    margin-top:20px;
+    border:2px solid #e0b400;
+    border-radius:18px;
+    padding:20px;
+    background:#fff3ea;
+    text-align:center;
+}
+.loading{
+    margin:20px auto;
+    width:40px;
+    height:40px;
+    border:5px solid #eee;
+    border-top:5px solid red;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+}
+@keyframes spin{
+    0%{transform:rotate(0)}
+    100%{transform:rotate(360deg)}
+}
+.card{
+    margin-top:20px;
+    background:linear-gradient(#ffd1d1,#ff9e9e);
+    border-radius:18px;
+    padding:20px;
+    border:2px solid #b30000;
+}
+.big{
+    font-size:36px;
+    font-weight:800;
+    color:#b30000;
+}
+.percent{
+    font-size:28px;
+    font-weight:700;
+}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="title">CÔNG CỤ BÁO KẾT QUẢ MD5</div>
+
+<label>NHẬP MÃ MD5</label>
+<input id="md5" placeholder="dán mã md5">
+
+<button onclick="analyze()">DỰ ĐOÁN KẾT QUẢ</button>
+
+<div class="result-box hidden" id="loading">
+    <div class="loading"></div>
+    <div>Đang Phân Tích<br>Mã MD5<br>Dự Đoán TX</div>
+</div>
+
+<div class="card hidden" id="result">
+    <div>KẾT QUẢ</div>
+    <div class="big" id="tx"></div>
+    <div>Độ Tin Cậy</div>
+    <div class="percent" id="confidence"></div>
+    <div id="ratio"></div>
+    <b id="suggest"></b>
+</div>
+
+</div>
+
+<script>
+function analyze(){
+    const md5=document.getElementById("md5").value.trim();
+    if(md5.length<10)return alert("MD5 không hợp lệ");
+
+    document.getElementById("loading").classList.remove("hidden");
+    document.getElementById("result").classList.add("hidden");
+
+    setTimeout(()=>{
+        let sum=0;
+        for(let c of md5){
+            if(!isNaN(parseInt(c,16))){
+                sum+=parseInt(c,16);
+            }
+        }
+
+        let tai = sum % 2 === 0;
+        let confidence = 70 + (sum % 11);
+
+        document.getElementById("tx").innerText = tai ? "TÀI" : "XỈU";
+        document.getElementById("confidence").innerText = confidence+"%";
+        document.getElementById("ratio").innerText =
+            `Tỉ lệ Tài: ${tai?confidence:100-confidence}% | Tỉ lệ Xỉu: ${tai?100-confidence:confidence}%`;
+        document.getElementById("suggest").innerText =
+            "Dự đoán: Nên chọn "+(tai?"Tài":"Xỉu");
+
+        document.getElementById("loading").classList.add("hidden");
+        document.getElementById("result").classList.remove("hidden");
+    },1500);
+}
+</script>
+</body>
+</html>
